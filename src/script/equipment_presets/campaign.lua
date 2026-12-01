@@ -57,11 +57,8 @@ function Campaign.name(character)
 	return value(cqi, "Name") or character:character_subtype_key()
 end
 
+-- The caller has already resolved an available character.
 function Campaign.can_share(character)
-	if not available(character) then
-		return false
-	end
-
 	local details = character:character_details()
 	return not details:is_null_interface()
 		and not details:is_unique()
@@ -76,7 +73,12 @@ function Campaign.other_characters(character)
 	for i = 0, list:num_items() - 1 do
 		local other = list:item_at(i)
 		local id = other:command_queue_index()
-		if id ~= current and Campaign.type_key(other) == key and Campaign.can_share(other) then
+		if
+			id ~= current
+			and Campaign.type_key(other) == key
+			and available(other)
+			and Campaign.can_share(other)
+		then
 			matching[#matching + 1] = id
 		end
 	end

@@ -1,9 +1,13 @@
 local UI = {}
+local Localization = core:load_global_script("script/equipment_presets/localization")
 
 local MOD_NAME = "Auto Equip Local"
+local EDITOR_TITLE = "Auto Equip with Equipment Manager"
 local PREFIX = "wh3_ep_"
 local SHOP_PANEL = "ancillary_panel"
 local SHOP_BUTTON = "xyz_button_ancillary"
+local SHOP_CLOSE = "xx_button_close"
+local SHOP_ITEM_PREFIX = "CcoAncillaryRecord"
 local CHARACTER_PANEL = "character_details_panel"
 local CHARACTER = "CcoCampaignCharacter"
 local SHEET_BUTTON = PREFIX .. "sheet_open"
@@ -16,160 +20,6 @@ local NEXT = "ui/templates/cycle_button_arrow_next.twui.xml"
 local REMOVE = "ui/templates/round_extra_small_button.twui.xml"
 local FRAME = "ui/skins/default/equipment_items_frame"
 local RARITIES = { common = true, uncommon = true, rare = true, legendary = true, crafted = true }
-
-local en = {
-	entry_tooltip = "Auto Equip",
-	empty_preset = "New preset",
-	numbered_preset = "Preset %d",
-	unsaved = "  *",
-	new = "New",
-	save = "Save…",
-	confirm = "Save Preset",
-	cancel = "Cancel",
-	delete = "Delete",
-	close = "Close",
-	capture = "Read Current Gear",
-	browse = "Browse Equipment Manager",
-	add = "Add to Preset",
-	back = "Back to Preset",
-	added = "Added %s",
-	added_copies = "Added %s  ·  %d copies in preset",
-	choose_item = "Select an item",
-	no_equipment = "This character has no preset-compatible equipment.",
-	add_hint = "Read the current gear or choose items from Equipment Manager.",
-	apply = "Apply to Character",
-	apply_type = "Apply to Type + Recruits",
-	stop_type = "Stop for This Type",
-	binding = "Auto-apply on recruitment  ·  %s",
-	no_binding = "Auto-apply on recruitment  ·  Off",
-	auto_on = "Auto-buy  ·  On",
-	auto_off = "Auto-buy  ·  Off",
-	buy_tip = "When a preset item is missing, buy it through Equipment Manager. Insufficient gold switches this off.",
-	type_tip = "Apply now to this character and usable characters of the same subtype. New recruits of that subtype will also use it.",
-	save_tip = "Save your changes before applying the preset.",
-	save_library_tip = "Save to the shared library for this character type.",
-	delete_library_tip = "Delete from the preset library shared by all campaigns.",
-	legendary_tip = "Legendary characters can use individual presets.",
-	save_name = "Name the equipment preset",
-	saved = "Saved %s",
-	deleted = "Preset deleted.",
-	applying = "Applying preset…",
-	selected_required = "Select one of your active lords or heroes.",
-	empty = "Choose at least one item.",
-	bad_name = "Enter a short name for the preset.",
-	name_exists = "A preset already uses that name.",
-	missing_preset = "Select a saved preset.",
-	library_unavailable = "The shared preset library could not be opened.",
-	library_write_failed = "The shared preset library could not be saved.",
-	busy = "Another preset is being applied.",
-	turn = "Equipment can be applied during your turn.",
-	unique = "This character can use individual presets.",
-	invalid_item = "Item is unavailable",
-	restricted = "Character or item restriction",
-	slot_unavailable = "No eligible slot",
-	unusable = "Spare currently unavailable",
-	not_sold = "Unavailable from Equipment Manager",
-	shop_missing = "Equipment Manager purchase unavailable",
-	missing = "No unassigned copy",
-	purchase_failed = "Purchase failed",
-	equip_failed = "Game declined the equipment change",
-	no_shop = "Enable Equipment Manager to browse its catalogue.",
-	duplicate = "Already in the preset.",
-	full = "This category is full. Remove a preset item first.",
-	funds = "Insufficient gold. Auto-buy is off.",
-	shortage = "%s needs %s gold. Treasury %s. Auto-buy switched off.",
-	result = "%s  ·  %d characters  ·  %d equipped  ·  %d bought  ·  %d skipped",
-	spent = "Gold spent  ·  %s",
-	matched = "Already equipped  ·  %d",
-	remove = "Remove from preset",
-	category = "Slot",
-	item = "Preset item",
-	follower = "Follower",
-	banner = "Banner",
-	general = "Follower / Banner",
-	weapon = "Weapon",
-	armour = "Armour",
-	talisman = "Talisman",
-	arcane_item = "Arcane item",
-	enchanted_item = "Enchanted item",
-}
-
-local zh = {
-	entry_tooltip = "自动装备",
-	empty_preset = "新预设",
-	numbered_preset = "预设 %d",
-	unsaved = "  *",
-	new = "新建",
-	save = "保存…",
-	confirm = "保存预设",
-	cancel = "取消",
-	delete = "删除",
-	close = "关闭",
-	capture = "读取当前装备",
-	browse = "浏览 Equipment Manager",
-	add = "加入装备预设",
-	back = "返回预设",
-	added = "已加入 %s",
-	added_copies = "已加入 %s  ·  预设共 %d 面",
-	choose_item = "请选择装备",
-	no_equipment = "此角色当前没有可记录的装备。",
-	add_hint = "读取角色已穿戴的装备，或从装备库挑选物品。",
-	apply = "应用到当前角色",
-	apply_type = "应用同类及新招募",
-	stop_type = "关闭同类套用",
-	binding = "招募时自动套用  ·  %s",
-	no_binding = "招募时自动套用  ·  关",
-	auto_on = "自动购买  ·  开",
-	auto_off = "自动购买  ·  关",
-	buy_tip = "缺少未装备副本时交由 Equipment Manager 购买。金钱不足时自动关闭此开关。",
-	type_tip = "立即应用到当前角色和可用的同亚型角色。新招募的同亚型角色也会套用。",
-	save_tip = "先保存预设，再应用。",
-	save_library_tip = "保存到此类角色的跨战役预设库。",
-	delete_library_tip = "从所有战役共享的预设库中删除。",
-	legendary_tip = "传奇角色可以单独应用预设。",
-	save_name = "为装备预设命名",
-	saved = "已保存 %s",
-	deleted = "已删除预设。",
-	applying = "正在应用预设…",
-	selected_required = "请选择一名可用的己方领主或事务官。",
-	empty = "请至少选择一件物品。",
-	bad_name = "请输入较短的预设名称。",
-	name_exists = "已有同名预设。",
-	missing_preset = "请选择已保存的预设。",
-	library_unavailable = "无法打开跨战役预设库。",
-	library_write_failed = "无法保存跨战役预设库。",
-	busy = "另一组预设正在应用。",
-	turn = "请在己方回合应用装备。",
-	unique = "此角色可以单独应用预设。",
-	invalid_item = "物品已不可用",
-	restricted = "角色或物品受限制",
-	slot_unavailable = "没有可用槽位",
-	unusable = "库存副本当前无法装备",
-	not_sold = "Equipment Manager 无法出售",
-	shop_missing = "Equipment Manager 购买不可用",
-	missing = "没有未装备的副本",
-	purchase_failed = "购买失败",
-	equip_failed = "游戏未接受本次换装",
-	no_shop = "启用 Equipment Manager 后可浏览装备库。",
-	duplicate = "该物品已在当前预设中。",
-	full = "该分类已满，请先移除一件预设物品。",
-	funds = "金钱不足，已关闭自动购买。",
-	shortage = "%s 需要 %s 金钱，国库 %s。已关闭自动购买。",
-	result = "%s  ·  %d 名角色  ·  已装备 %d  ·  已购 %d  ·  跳过 %d",
-	spent = "花费金钱  ·  %s",
-	matched = "已符合预设  ·  %d",
-	remove = "从预设移除",
-	category = "槽位",
-	item = "预设物品",
-	follower = "随从",
-	banner = "战旗",
-	general = "随从／战旗",
-	weapon = "武器",
-	armour = "护甲",
-	talisman = "护符",
-	arcane_item = "奥术物品",
-	enchanted_item = "魔法物品",
-}
 
 local function root()
 	return core:get_ui_root()
@@ -261,8 +111,7 @@ local function details_selected(context)
 end
 
 function UI.start(presets, engine)
-	local language = tostring(common.get_context_value("LocLanguage")):upper()
-	local t = (language == "CN" or language == "ZH") and zh or en
+	local t = Localization.for_language(common.get_context_value("LocLanguage"))
 	local editor, name_popup
 	local controls, labels, rows, actions = {}, {}, {}, {}
 	local cqi, index, draft_name, items, page = nil, nil, "", {}, 1
@@ -306,12 +155,12 @@ function UI.start(presets, engine)
 		cm:real_callback(hide_notification, 5600, PREFIX .. "toast")
 	end
 
-	local function refresh()
+	local function refresh(character)
 		if not editor or not editor:Visible() then
 			return
 		end
 
-		local character = engine.character(cqi)
+		character = character or engine.character(cqi)
 		if not character then
 			editor:SetVisible(false)
 			return
@@ -388,9 +237,11 @@ function UI.start(presets, engine)
 		end
 	end
 
-	local function reset_draft(preset_index)
+	local function reset_draft(preset_index, character)
 		index, items, page = preset_index, {}, 1
-		local character = engine.character(cqi)
+		if preset_index and not character then
+			character = engine.character(cqi)
+		end
 		local preset = preset_index and character and presets:list(character)[preset_index]
 		draft_name = preset and preset.name or ""
 		if preset then
@@ -399,7 +250,7 @@ function UI.start(presets, engine)
 			end
 		end
 		dirty, message, detail = false, presets.library and "" or t.library_unavailable, nil
-		refresh()
+		refresh(character)
 	end
 
 	local function show_message(text)
@@ -423,14 +274,15 @@ function UI.start(presets, engine)
 			if back then
 				back:SetVisible(false)
 			end
-			local close = find_uicomponent(shop, "xx_button_close")
+			local close = find_uicomponent(shop, SHOP_CLOSE)
 			if shop:Visible() and close then
 				close:SimulateLClick()
 			end
 		end
-		if engine.character(cqi) then
+		local character = engine.character(cqi)
+		if character then
 			editor:SetVisible(true)
-			refresh()
+			refresh(character)
 		end
 	end
 
@@ -533,7 +385,7 @@ function UI.start(presets, engine)
 
 		editor:SetVisible(true)
 		if not submit then
-			return refresh()
+			return refresh(character)
 		end
 
 		local saved, why = presets:save(character, index, name, items)
@@ -591,7 +443,7 @@ function UI.start(presets, engine)
 
 	local function init_editor()
 		editor = get_or_create(root(), PREFIX .. "editor", "ui/equipment_presets/editor.twui.xml")
-		set_text(child(editor, "heading"), MOD_NAME)
+		set_text(child(editor, "heading"), EDITOR_TITLE)
 
 		local function bind(id, x, y, width, label, callback, template, height)
 			local button
@@ -615,7 +467,7 @@ function UI.start(presets, engine)
 		end)
 		bind("previous", 25, 106, 37, nil, function()
 			local character = engine.character(cqi)
-			reset_draft(index and (index - 1) or #presets:list(character))
+			reset_draft(index and (index - 1) or #presets:list(character), character)
 		end, PREVIOUS)
 		bind("next", 382, 106, 37, nil, function()
 			reset_draft(index and (index + 1) or 1)
@@ -704,9 +556,9 @@ function UI.start(presets, engine)
 		cqi = id
 		editor:SetVisible(true)
 		if changed then
-			reset_draft(#presets:list(character) > 0 and 1 or nil)
+			reset_draft(#presets:list(character) > 0 and 1 or nil, character)
 		else
-			refresh()
+			refresh(character)
 		end
 	end
 
@@ -767,7 +619,7 @@ function UI.start(presets, engine)
 			if id == PREFIX .. "add" then
 				return add_selected()
 			end
-			if id == "xx_button_close" or id == SHOP_BUTTON then
+			if id == SHOP_CLOSE or id == SHOP_BUTTON then
 				local function finish_browsing_callback()
 					local shop = shop_panel()
 					if browsing and (not shop or not shop:Visible()) then
@@ -779,7 +631,7 @@ function UI.start(presets, engine)
 				return
 			end
 
-			local key = id:match("^CcoAncillaryRecord(.+)$")
+			local key = id:match("^" .. SHOP_ITEM_PREFIX .. "(.+)$")
 			if key and under(UIComponent(context.component), SHOP_PANEL) then
 				selected = key
 				update_add_button(engine.character(cqi), engine.item(key))
@@ -831,7 +683,9 @@ function UI.start(presets, engine)
 
 	local function should_handle_equipment_presets_click(context)
 		local id = context.string
-		return id:sub(1, #PREFIX) == PREFIX or browsing
+		return id:sub(1, #PREFIX) == PREFIX
+			or (browsing
+				and (id == SHOP_CLOSE or id == SHOP_BUTTON or id:sub(1, #SHOP_ITEM_PREFIX) == SHOP_ITEM_PREFIX))
 	end
 
 	local function on_equipment_presets_click(context)

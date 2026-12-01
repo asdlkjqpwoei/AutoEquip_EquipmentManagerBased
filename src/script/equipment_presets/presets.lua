@@ -59,7 +59,7 @@ function Presets:initialize_library()
 	end
 end
 
-function Presets:register()
+function Presets:register_save_callbacks()
 	local function save_game_state(context)
 		cm:save_named_value(SAVE_KEY, {
 			auto_buy = self.state.auto_buy,
@@ -85,6 +85,10 @@ function Presets:register()
 	end
 
 	cm:add_loading_game_callback(load_game_state)
+end
+
+function Presets:start()
+	self:initialize_library()
 
 	local function on_character_recruited(context)
 		self:on_recruited(context:character())
@@ -198,7 +202,7 @@ end
 
 function Presets:on_recruited(character)
 	local engine = self.engine
-	if not self.started or not engine.is_local(character) then
+	if not engine.is_local(character) then
 		return
 	end
 
@@ -267,18 +271,18 @@ function Presets:stop_buying(job, key, price, treasury)
 	end
 end
 
-function Presets:apply_item(cqi, key, quantity, wanted, job, finish)
+function Presets:apply_item(cqi, key, quantity, wanted, job, finish, checked_character)
 	local engine = self.engine
 
-	local function equip_from_pool(allow_purchase)
-		local character = engine.character(cqi)
+	local function equip_from_pool(allow_purchase, character)
+		character = character or engine.character(cqi)
 		if not character or not engine.local_turn() then
 			return finish("turn")
 		end
 
 		local equipped_count = engine.equipped_count(character, key)
 		if equipped_count >= quantity then
-			return finish("matched")
+			return finish("matched", character)
 		end
 
 		local status, command = engine.prepare(character, key, wanted)
@@ -330,7 +334,7 @@ function Presets:apply_item(cqi, key, quantity, wanted, job, finish)
 		end)
 	end
 
-	equip_from_pool(true)
+	equip_from_pool(true, checked_character)
 end
 
 function Presets:run_next()
@@ -354,7 +358,7 @@ function Presets:run_next()
 		step(MATCHES_PER_CALLBACK)
 	end
 
-	step = function(matches_left)
+	step = function(matches_left, checked_character)
 		local cqi = job.targets[target_index]
 		if not cqi then
 			self.active_job = nil
@@ -372,7 +376,7 @@ function Presets:run_next()
 		local key = job.items[item_index]
 		local finished = false
 
-		local function finish(status)
+		local function finish(status, character)
 			if finished then
 				return
 			end
@@ -389,15 +393,18 @@ function Presets:run_next()
 				item_index = 1
 				target_index = target_index + 1
 			end
-			-- Read a few already equipped items together and keep the delay after equipment changes.
-			if status == "matched" and matches_left > 1 and job.targets[target_index] then
-				return step(matches_left - 1)
+			-- Reuse the character only within this synchronous batch of matched items.
+			local next_cqi = job.targets[target_index]
+			if status == "matched" and matches_left > 1 and next_cqi then
+				return step(matches_left - 1, next_cqi == cqi and character or nil)
 			end
 
 			cm:real_callback(resume, 20)
 		end
 
-		local ok, failure = pcall(self.apply_item, self, cqi, key, quantities[item_index], wanted, job, finish)
+		local ok, failure = pcall(
+			self.apply_item, self, cqi, key, quantities[item_index], wanted, job, finish, checked_character
+		)
 		if not ok then
 			script_error(LOG_PREFIX .. tostring(failure))
 			finish("equip_failed")

@@ -15,3 +15,7 @@ cmake --preset local
 cmake --build --preset check
 cmake --build --preset local
 ```
+
+## Usage requirement
+
+Require subscribe [Equipment Manager](https://steamcommunity.com/sharedfiles/filedetails/?id=3253398688) as dependency

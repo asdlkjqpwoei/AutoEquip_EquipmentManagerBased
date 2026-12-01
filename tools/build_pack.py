@@ -18,6 +18,7 @@ from tables import encode_db, encode_loc
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = struct.Struct("<4s6I")
 ENTRY = struct.Struct("<IB")
+RPFM_DEPENDENCIES = "dependencies_manager_v2.rpfm_reserved"
 XML_PREAMBLE = re.compile(rb"\A(\s*(?:<!--.*?-->\s*)+)(<\?xml\b[^?]*\?>)", re.S)
 
 
@@ -103,6 +104,12 @@ def collect_files(config, luac):
         raise ValueError(f"missing table sources: {', '.join(sorted(unused_tables))}")
     if not files:
         raise ValueError("src/ contains no pack files")
+    if RPFM_DEPENDENCIES in folded:
+        raise ValueError(f"declare pack dependencies in pack.json instead of src/{RPFM_DEPENDENCIES}")
+
+    dependencies = [[True, name] for name in config["dependencies"]]
+    metadata = json.dumps(dependencies, ensure_ascii=False) + "\r\n"
+    files[RPFM_DEPENDENCIES] = metadata.encode("utf-8")
     return files, lua_count
 
 
