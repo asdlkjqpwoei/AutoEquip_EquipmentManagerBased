@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<layout version="142" comment="" precache_condition="">
+  <hierarchy>
+    <root this="E79021A3-EFC3-4F34-AF9C000000000007">
+      <item_icon this="E79021A3-EFC3-4F34-AF9C000000000001"/>
+    </root>
+  </hierarchy>
+  <components>
+    <root this="E79021A3-EFC3-4F34-AF9C000000000007" id="root" uniqueguid="E79021A3-EFC3-4F34-AF9C000000000007" uniqueguid_in_template="E79021A3-EFC3-4F34-AF9C000000000007"
+        priority="0" tooltipslocalised="true" currentstate="E79021A3-EFC3-4F34-AF9C000000000008" defaultstate="E79021A3-EFC3-4F34-AF9C000000000008">
+      <states>
+        <default this="E79021A3-EFC3-4F34-AF9C000000000008" uniqueguid="E79021A3-EFC3-4F34-AF9C000000000008" name="default" width="1600" height="900">
+        </default>
+      </states>
+    </root>
+    <item_icon this="E79021A3-EFC3-4F34-AF9C000000000001" id="item_icon" uniqueguid="E79021A3-EFC3-4F34-AF9C000000000001" uniqueguid_in_template="E79021A3-EFC3-4F34-AF9C000000000001"
+        priority="40" tooltipslocalised="true" currentstate="E79021A3-EFC3-4F34-AF9C000000000002" defaultstate="E79021A3-EFC3-4F34-AF9C000000000002">
+      <componentimages>
+        <component_image this="E79021A3-EFC3-4F34-AF9C000000000003" uniqueguid="E79021A3-EFC3-4F34-AF9C000000000003" imagepath="ui/skins/default/equipment_items_frame.png"/>
+        <component_image this="E79021A3-EFC3-4F34-AF9C000000000005" uniqueguid="E79021A3-EFC3-4F34-AF9C000000000005" imagepath="ui/skins/default/equipment_items_weapon.png"/>
+      </componentimages>
+      <states>
+        <default this="E79021A3-EFC3-4F34-AF9C000000000002" uniqueguid="E79021A3-EFC3-4F34-AF9C000000000002" name="default" width="28" height="28">
+          <imagemetrics>
+            <image this="E79021A3-EFC3-4F34-AF9C000000000004" uniqueguid="E79021A3-EFC3-4F34-AF9C000000000004" componentimage="E79021A3-EFC3-4F34-AF9C000000000003" offset="0.00,0.00" width="28" height="28" colour="#FFFFFFFF"/>
+            <image this="E79021A3-EFC3-4F34-AF9C000000000006" uniqueguid="E79021A3-EFC3-4F34-AF9C000000000006" componentimage="E79021A3-EFC3-4F34-AF9C000000000005" offset="3.00,3.00" width="22" height="22" colour="#FFFFFFFF"/>
+          </imagemetrics>
+        </default>
+      </states>
+    </item_icon>
+  </components>
+</layout>

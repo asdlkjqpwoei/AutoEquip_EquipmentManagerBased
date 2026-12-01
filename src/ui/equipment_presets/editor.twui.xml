@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<layout version="142" comment="" precache_condition="">
+  <hierarchy>
+    <root this="E79021A0-EFC3-4F34-AF9C00000000001F">
+      <editor this="E79021A0-EFC3-4F34-AF9C000000000003">
+        <heading this="E79021A0-EFC3-4F34-AF9C000000000001"/>
+      </editor>
+    </root>
+  </hierarchy>
+  <components>
+    <root this="E79021A0-EFC3-4F34-AF9C00000000001F" id="root" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000001F" uniqueguid_in_template="E79021A0-EFC3-4F34-AF9C00000000001F"
+        priority="0" tooltipslocalised="true" currentstate="E79021A0-EFC3-4F34-AF9C000000000020" defaultstate="E79021A0-EFC3-4F34-AF9C000000000020">
+      <states>
+        <default this="E79021A0-EFC3-4F34-AF9C000000000020" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000020" name="default" width="1600" height="900">
+        </default>
+      </states>
+    </root>
+    <editor this="E79021A0-EFC3-4F34-AF9C000000000003" id="editor" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000003" uniqueguid_in_template="E79021A0-EFC3-4F34-AF9C000000000003" docking="Center" dock_offset="0.00,0.00" component_anchor_point="0.50,0.50"
+        priority="400" tooltipslocalised="true" currentstate="E79021A0-EFC3-4F34-AF9C000000000004" defaultstate="E79021A0-EFC3-4F34-AF9C000000000004">
+      <componentimages>
+        <component_image this="E79021A0-EFC3-4F34-AF9C000000000005" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000005"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C000000000007" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000007"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C000000000009" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000009"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C00000000000B" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000000B"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C00000000000D" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000000D"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C00000000000F" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000000F"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C000000000011" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000011"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C000000000013" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000013"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C000000000015" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000015"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C000000000017" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000017"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C000000000019" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000019"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C00000000001B" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000001B"/>
+        <component_image this="E79021A0-EFC3-4F34-AF9C00000000001D" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000001D"/>
+      </componentimages>
+      <states>
+        <default this="E79021A0-EFC3-4F34-AF9C000000000004" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000004" name="default" width="760" height="632">
+          <imagemetrics>
+            <image this="E79021A0-EFC3-4F34-AF9C000000000006" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000006" componentimage="E79021A0-EFC3-4F34-AF9C000000000005" offset="0.00,0.00" width="760" height="632" colour="#95764DFF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C000000000008" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000008" componentimage="E79021A0-EFC3-4F34-AF9C000000000007" offset="2.00,2.00" width="756" height="628" colour="#1C1716FF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C00000000000A" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000000A" componentimage="E79021A0-EFC3-4F34-AF9C000000000009" offset="3.00,3.00" width="754" height="90" colour="#2C201DFF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C00000000000C" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000000C" componentimage="E79021A0-EFC3-4F34-AF9C00000000000B" offset="24.00,92.00" width="712" height="1" colour="#876643FF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C00000000000E" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000000E" componentimage="E79021A0-EFC3-4F34-AF9C00000000000D" offset="24.00,194.00" width="712" height="29" colour="#352821FF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C000000000010" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000010" componentimage="E79021A0-EFC3-4F34-AF9C00000000000F" offset="24.00,226.00" width="712" height="31" colour="#27211FFF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C000000000012" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000012" componentimage="E79021A0-EFC3-4F34-AF9C000000000011" offset="24.00,258.00" width="712" height="31" colour="#211C1AFF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C000000000014" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000014" componentimage="E79021A0-EFC3-4F34-AF9C000000000013" offset="24.00,290.00" width="712" height="31" colour="#27211FFF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C000000000016" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000016" componentimage="E79021A0-EFC3-4F34-AF9C000000000015" offset="24.00,322.00" width="712" height="31" colour="#211C1AFF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C000000000018" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000018" componentimage="E79021A0-EFC3-4F34-AF9C000000000017" offset="24.00,354.00" width="712" height="31" colour="#27211FFF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C00000000001A" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000001A" componentimage="E79021A0-EFC3-4F34-AF9C000000000019" offset="24.00,386.00" width="712" height="31" colour="#211C1AFF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C00000000001C" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000001C" componentimage="E79021A0-EFC3-4F34-AF9C00000000001B" offset="24.00,418.00" width="712" height="31" colour="#27211FFF"/>
+            <image this="E79021A0-EFC3-4F34-AF9C00000000001E" uniqueguid="E79021A0-EFC3-4F34-AF9C00000000001E" componentimage="E79021A0-EFC3-4F34-AF9C00000000001D" offset="24.00,493.00" width="712" height="1" colour="#5F4A36FF"/>
+          </imagemetrics>
+        </default>
+      </states>
+    </editor>
+    <heading this="E79021A0-EFC3-4F34-AF9C000000000001" id="heading" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000001" uniqueguid_in_template="E79021A0-EFC3-4F34-AF9C000000000001" offset="25.00,12.00"
+        priority="401" tooltipslocalised="true" currentstate="E79021A0-EFC3-4F34-AF9C000000000002" defaultstate="E79021A0-EFC3-4F34-AF9C000000000002">
+      <states>
+        <default this="E79021A0-EFC3-4F34-AF9C000000000002" uniqueguid="E79021A0-EFC3-4F34-AF9C000000000002" name="default" width="600" height="40">
+          <component_text text=" " texthalign="Left" textvalign="Center" texthbehaviour="Fit" fontcat_name="header_20" font_m_size="20" font_m_colour="#F0D598FF"/>
+        </default>
+      </states>
+    </heading>
+  </components>
+</layout>

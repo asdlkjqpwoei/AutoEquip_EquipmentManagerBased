@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<layout version="142" comment="" precache_condition="">
+  <hierarchy>
+    <root this="E79021A2-EFC3-4F34-AF9C000000000007">
+      <toast this="E79021A2-EFC3-4F34-AF9C000000000001"/>
+    </root>
+  </hierarchy>
+  <components>
+    <root this="E79021A2-EFC3-4F34-AF9C000000000007" id="root" uniqueguid="E79021A2-EFC3-4F34-AF9C000000000007" uniqueguid_in_template="E79021A2-EFC3-4F34-AF9C000000000007"
+        priority="0" tooltipslocalised="true" currentstate="E79021A2-EFC3-4F34-AF9C000000000008" defaultstate="E79021A2-EFC3-4F34-AF9C000000000008">
+      <states>
+        <default this="E79021A2-EFC3-4F34-AF9C000000000008" uniqueguid="E79021A2-EFC3-4F34-AF9C000000000008" name="default" width="1600" height="900">
+        </default>
+      </states>
+    </root>
+    <toast this="E79021A2-EFC3-4F34-AF9C000000000001" id="toast" uniqueguid="E79021A2-EFC3-4F34-AF9C000000000001" uniqueguid_in_template="E79021A2-EFC3-4F34-AF9C000000000001" docking="Top" dock_offset="0.00,77.00" component_anchor_point="0.50,0.00"
+        priority="450" tooltipslocalised="true" currentstate="E79021A2-EFC3-4F34-AF9C000000000002" defaultstate="E79021A2-EFC3-4F34-AF9C000000000002">
+      <componentimages>
+        <component_image this="E79021A2-EFC3-4F34-AF9C000000000003" uniqueguid="E79021A2-EFC3-4F34-AF9C000000000003"/>
+        <component_image this="E79021A2-EFC3-4F34-AF9C000000000005" uniqueguid="E79021A2-EFC3-4F34-AF9C000000000005"/>
+      </componentimages>
+      <states>
+        <default this="E79021A2-EFC3-4F34-AF9C000000000002" uniqueguid="E79021A2-EFC3-4F34-AF9C000000000002" name="default" width="760" height="42">
+          <imagemetrics>
+            <image this="E79021A2-EFC3-4F34-AF9C000000000004" uniqueguid="E79021A2-EFC3-4F34-AF9C000000000004" componentimage="E79021A2-EFC3-4F34-AF9C000000000003" offset="0.00,0.00" width="760" height="42" colour="#8A6C48FF"/>
+            <image this="E79021A2-EFC3-4F34-AF9C000000000006" uniqueguid="E79021A2-EFC3-4F34-AF9C000000000006" componentimage="E79021A2-EFC3-4F34-AF9C000000000005" offset="1.00,1.00" width="758" height="40" colour="#211817F6"/>
+          </imagemetrics>
+          <component_text text=" " texthalign="Center" textvalign="Center" texthbehaviour="Fit" fontcat_name="body_14" font_m_size="14" font_m_colour="#EFE4D0FF"/>
+        </default>
+      </states>
+    </toast>
+  </components>
+</layout>

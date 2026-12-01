@@ -1,0 +1,13 @@
+{
+  "file": "AutoEquip_EquipmentManagerBased.pack",
+  "container_timestamp": 1795568400,
+  "dependencies": [
+    "!ancillary_panel.pack"
+  ],
+  "debug_dependencies": [
+    {
+      "file": "!ancillary_panel.pack",
+      "workshop_id": "3253398688"
+    }
+  ]
+}

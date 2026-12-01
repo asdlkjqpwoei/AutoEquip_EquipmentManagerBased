@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<layout version="142" comment="" precache_condition="">
+  <hierarchy>
+    <root this="E79021A4-EFC3-4F34-AF9C000000000001">
+      <name_editor this="E79021A4-EFC3-4F34-AF9C000000000003">
+        <heading this="E79021A4-EFC3-4F34-AF9C000000000009"/>
+        <text_input this="E79021A4-EFC3-4F34-AF9C00000000000B"/>
+      </name_editor>
+    </root>
+  </hierarchy>
+  <components>
+    <root this="E79021A4-EFC3-4F34-AF9C000000000001" id="root" uniqueguid="E79021A4-EFC3-4F34-AF9C000000000001"
+        currentstate="E79021A4-EFC3-4F34-AF9C000000000002">
+      <states>
+        <default this="E79021A4-EFC3-4F34-AF9C000000000002" uniqueguid="E79021A4-EFC3-4F34-AF9C000000000002" name="default" width="1600" height="900"/>
+      </states>
+    </root>
+    <name_editor this="E79021A4-EFC3-4F34-AF9C000000000003" id="name_editor" uniqueguid="E79021A4-EFC3-4F34-AF9C000000000003"
+        docking="Center" dock_offset="0.00,0.00" component_anchor_point="0.50,0.50" priority="600" currentstate="E79021A4-EFC3-4F34-AF9C000000000004">
+      <componentimages>
+        <component_image this="E79021A4-EFC3-4F34-AF9C000000000005" uniqueguid="E79021A4-EFC3-4F34-AF9C000000000005"/>
+        <component_image this="E79021A4-EFC3-4F34-AF9C000000000007" uniqueguid="E79021A4-EFC3-4F34-AF9C000000000007"/>
+      </componentimages>
+      <states>
+        <default this="E79021A4-EFC3-4F34-AF9C000000000004" uniqueguid="E79021A4-EFC3-4F34-AF9C000000000004" name="default" width="488" height="162" interactive="true">
+          <imagemetrics>
+            <image this="E79021A4-EFC3-4F34-AF9C000000000006" uniqueguid="E79021A4-EFC3-4F34-AF9C000000000006" componentimage="E79021A4-EFC3-4F34-AF9C000000000005" width="488" height="162" colour="#95764DFF"/>
+            <image this="E79021A4-EFC3-4F34-AF9C000000000008" uniqueguid="E79021A4-EFC3-4F34-AF9C000000000008" componentimage="E79021A4-EFC3-4F34-AF9C000000000007" offset="2.00,2.00" width="484" height="158" colour="#1C1716FF"/>
+          </imagemetrics>
+        </default>
+      </states>
+    </name_editor>
+    <heading this="E79021A4-EFC3-4F34-AF9C000000000009" id="heading" uniqueguid="E79021A4-EFC3-4F34-AF9C000000000009"
+        offset="25.00,13.00" priority="601" currentstate="E79021A4-EFC3-4F34-AF9C00000000000A">
+      <states>
+        <default this="E79021A4-EFC3-4F34-AF9C00000000000A" uniqueguid="E79021A4-EFC3-4F34-AF9C00000000000A" name="default" width="437" height="36">
+          <component_text text=" " texthalign="Left" textvalign="Center" texthbehaviour="Fit" fontcat_name="header_20" font_m_size="20" font_m_colour="#F0D598FF"/>
+        </default>
+      </states>
+    </heading>
+    <text_input this="E79021A4-EFC3-4F34-AF9C00000000000B" id="text_input" uniqueguid="E79021A4-EFC3-4F34-AF9C00000000000B"
+        offset="25.00,55.00" priority="602" currentstate="E79021A4-EFC3-4F34-AF9C00000000000C">
+      <callbackwithcontextlist>
+        <callback_with_context callback_id="TextInput"/>
+      </callbackwithcontextlist>
+      <userproperties>
+        <property name="HideInput" value="0"/>
+      </userproperties>
+      <componentimages>
+        <component_image this="E79021A4-EFC3-4F34-AF9C00000000000D" uniqueguid="E79021A4-EFC3-4F34-AF9C00000000000D" imagepath="ui/skins/default/frame_text.png"/>
+      </componentimages>
+      <states>
+        <default this="E79021A4-EFC3-4F34-AF9C00000000000C" uniqueguid="E79021A4-EFC3-4F34-AF9C00000000000C" name="default" width="437" height="36" interactive="true">
+          <imagemetrics>
+            <image this="E79021A4-EFC3-4F34-AF9C00000000000E" uniqueguid="E79021A4-EFC3-4F34-AF9C00000000000E" componentimage="E79021A4-EFC3-4F34-AF9C00000000000D" width="437" height="36" tile="true" margin="4.00,4.00,4.00,4.00"/>
+          </imagemetrics>
+          <component_text text=" " texthalign="Center" textvalign="Center" texthbehaviour="Never split" fontcat_name="body_14" font_m_size="14" font_m_colour="#EFE4D0FF"/>
+        </default>
+      </states>
+    </text_input>
+  </components>
+</layout>

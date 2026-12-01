@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<layout version="142" comment="" precache_condition="">
+  <hierarchy>
+    <root this="E79021A1-EFC3-4F34-AF9C000000000003">
+      <label this="E79021A1-EFC3-4F34-AF9C000000000001"/>
+    </root>
+  </hierarchy>
+  <components>
+    <root this="E79021A1-EFC3-4F34-AF9C000000000003" id="root" uniqueguid="E79021A1-EFC3-4F34-AF9C000000000003" uniqueguid_in_template="E79021A1-EFC3-4F34-AF9C000000000003"
+        priority="0" tooltipslocalised="true" currentstate="E79021A1-EFC3-4F34-AF9C000000000004" defaultstate="E79021A1-EFC3-4F34-AF9C000000000004">
+      <states>
+        <default this="E79021A1-EFC3-4F34-AF9C000000000004" uniqueguid="E79021A1-EFC3-4F34-AF9C000000000004" name="default" width="1600" height="900">
+        </default>
+      </states>
+    </root>
+    <label this="E79021A1-EFC3-4F34-AF9C000000000001" id="label" uniqueguid="E79021A1-EFC3-4F34-AF9C000000000001" uniqueguid_in_template="E79021A1-EFC3-4F34-AF9C000000000001"
+        priority="40" tooltipslocalised="true" currentstate="E79021A1-EFC3-4F34-AF9C000000000002" defaultstate="E79021A1-EFC3-4F34-AF9C000000000002">
+      <states>
+        <default this="E79021A1-EFC3-4F34-AF9C000000000002" uniqueguid="E79021A1-EFC3-4F34-AF9C000000000002" name="default" width="240" height="28">
+          <component_text text=" " texthalign="Left" textvalign="Center" texthbehaviour="Fit" fontcat_name="body_14" font_m_size="14" font_m_colour="#EFE4D0FF"/>
+        </default>
+      </states>
+    </label>
+  </components>
+</layout>
