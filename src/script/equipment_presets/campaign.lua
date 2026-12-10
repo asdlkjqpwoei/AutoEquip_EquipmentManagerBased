@@ -196,25 +196,14 @@ function Campaign.prepare(character, key, wanted)
 	end
 
 	local filter = "AncillaryRecordContext.Key == " .. string.format("%q", key) .. UNEQUIPPED
+	local scope = "(character = this) => {"
+	local eligible = "FactionContext.AncillaryList.FirstContext(" .. filter .. " && CanCharacterEquip(character))"
+	if value(cqi, scope .. "IsContextValid(" .. eligible .. ")}") == true then
+		return "ready", scope .. eligible .. ".EquipToCharacter(character, " .. target .. ")}"
+	end
 	local spare = "FactionContext.AncillaryList.FirstContext(" .. filter .. ")"
-	local valid = value(cqi, "IsContextValid(" .. spare .. ")")
-	if valid == false then
+	if value(cqi, "IsContextValid(" .. spare .. ")") == false then
 		return "missing"
-	end
-	if valid ~= true then
-		return "unusable"
-	end
-	if value(cqi, spare .. ".CanCharacterEquip(this)") == true then
-		return "ready", spare .. ".EquipToCharacter(this, " .. target .. ")"
-	end
-
-	local eligible = "FactionContext.AncillaryList.Filter(" .. filter .. ")"
-	local count = value(cqi, eligible .. ".Size") or 0
-	for i = 1, count - 1 do
-		local candidate = eligible .. ".At(" .. i .. ")"
-		if value(cqi, candidate .. ".CanCharacterEquip(this)") == true then
-			return "ready", candidate .. ".EquipToCharacter(this, " .. target .. ")"
-		end
 	end
 	return "unusable"
 end

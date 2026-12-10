@@ -31,28 +31,6 @@ end
 
 function Presets:initialize_library()
 	local library, problem = Library.open()
-	if library and self.legacy_presets then
-		local remapped, changed = library:import(self.legacy_presets)
-		local saved = true
-		if changed then
-			saved, problem = library:write()
-		end
-		if saved then
-			for key, binding in pairs(self.state.bindings) do
-				if binding.index then
-					local id = remapped[key] and remapped[key][binding.index]
-					if id then
-						binding.preset_id, binding.index = id, nil
-					else
-						self.state.bindings[key] = nil
-					end
-				end
-			end
-			self.legacy_presets = nil
-		else
-			library = nil
-		end
-	end
 	self.library = library
 	if not library then
 		script_error(LOG_PREFIX .. tostring(problem))
@@ -61,26 +39,17 @@ end
 
 function Presets:register_save_callbacks()
 	local function save_game_state(context)
-		cm:save_named_value(SAVE_KEY, {
-			auto_buy = self.state.auto_buy,
-			bindings = self.state.bindings,
-			by_type = self.legacy_presets,
-		}, context)
+		cm:save_named_value(SAVE_KEY, self.state, context)
 	end
 
 	cm:add_saving_game_callback(save_game_state)
 
 	local function load_game_state(context)
 		local saved = cm:load_named_value(SAVE_KEY, {}, context)
-		self.state, self.legacy_presets = new_state(), nil
-		if type(saved) == "table" then
-			self.state.auto_buy = saved.auto_buy ~= false
-			if type(saved.bindings) == "table" then
-				self.state.bindings = saved.bindings
-			end
-			if type(saved.by_type) == "table" then
-				self.legacy_presets = saved.by_type
-			end
+		self.state = type(saved) == "table" and saved or new_state()
+		self.state.auto_buy = self.state.auto_buy ~= false
+		if type(self.state.bindings) ~= "table" then
+			self.state.bindings = {}
 		end
 	end
 
@@ -99,11 +68,7 @@ end
 
 function Presets:list(character)
 	local key = self.engine.type_key(character)
-	if self.library then
-		return self.library:list(key)
-	end
-
-	return self.legacy_presets and self.legacy_presets[key] or {}
+	return self.library and self.library:list(key) or {}
 end
 
 function Presets:save(character, index, name, items)
@@ -145,12 +110,7 @@ function Presets:binding(character)
 		return
 	end
 
-	local list = self:list(character)
-	if binding.index then
-		return list[binding.index], binding
-	end
-
-	for _, preset in ipairs(list) do
+	for _, preset in ipairs(self:list(character)) do
 		if preset.id == binding.preset_id then
 			return preset, binding
 		end
@@ -187,9 +147,6 @@ function Presets:apply(cqi, index, apply_to_type)
 
 		local key = engine.type_key(character)
 		local binding = { preset_id = preset.id, seen = { [tostring(cqi)] = true } }
-		if self.legacy_presets then
-			binding.index = index
-		end
 		for _, other in ipairs(engine.other_characters(character)) do
 			targets[#targets + 1] = other
 			binding.seen[tostring(other)] = true

@@ -264,21 +264,11 @@ function UI.start(presets, engine)
 		end
 
 		browsing, selected = false, nil
-		local shop = shop_panel()
-		if shop then
-			local add = child(shop, PREFIX .. "add")
-			local back = child(shop, PREFIX .. "back")
-			if add then
-				add:SetVisible(false)
-			end
-			if back then
-				back:SetVisible(false)
-			end
-			local close = find_uicomponent(shop, SHOP_CLOSE)
-			if shop:Visible() and close then
-				close:SimulateLClick()
-			end
+		local add = child(shop_panel(), PREFIX .. "add")
+		if add then
+			add:SetVisible(false)
 		end
+
 		local character = engine.character(cqi)
 		if character then
 			editor:SetVisible(true)
@@ -309,13 +299,9 @@ function UI.start(presets, engine)
 			end
 		end
 		local add = add_button(shop, "add", -179, 43, 169, 32, 8)
-		local back = add_button(shop, "back", 168, 43, 154, 32, 8)
 		add:SetVisible(true)
-		back:SetVisible(true)
 		add:PropagatePriority(125)
-		back:PropagatePriority(125)
 		set_button(add, t.add, false, t.choose_item)
-		set_button(back, t.back, true)
 	end
 
 	local function draft_slot(character, item)
@@ -613,9 +599,6 @@ function UI.start(presets, engine)
 		end
 
 		if browsing then
-			if id == PREFIX .. "back" then
-				return finish_browsing()
-			end
 			if id == PREFIX .. "add" then
 				return add_selected()
 			end
