@@ -1,6 +1,8 @@
 -- Data-only YAML for the preset libraries. Kept in each standalone pack under this versioned path.
 local storage = {}
 local escapes = { ['"'] = '"', ["\\"] = "\\", n = "\n", r = "\r", t = "\t", b = "\b", f = "\f" }
+-- The campaign Lua runtime may omit math.huge.
+local INFINITY = math.huge or 1 / 0
 
 local function quote(value)
 	return '"' .. value:gsub('[%z\1-\31\127"\\]', function(character)
@@ -25,7 +27,7 @@ local function emit(value, prefix, indent, lines, depth)
 	if kind == "string" then
 		lines[#lines + 1] = prefix .. " " .. quote(value)
 	elseif kind == "number" or kind == "boolean" then
-		assert(kind ~= "number" or (value > -math.huge and value < math.huge and value == math.floor(value)),
+		assert(kind ~= "number" or (value > -INFINITY and value < INFINITY and value == math.floor(value)),
 			"Invalid preset number")
 		lines[#lines + 1] = prefix .. " " .. tostring(value)
 	else
@@ -125,7 +127,7 @@ local function scalar(text)
 	end
 	if text:match("^-?%d+$") then
 		local number = tonumber(text)
-		assert(number and number > -math.huge and number < math.huge, "Invalid YAML number")
+		assert(number and number > -INFINITY and number < INFINITY, "Invalid YAML number")
 		return number
 	end
 	assert(text:match("^[%w_\128-\255][^:%[%]{}]*$"), "Unsupported YAML scalar")

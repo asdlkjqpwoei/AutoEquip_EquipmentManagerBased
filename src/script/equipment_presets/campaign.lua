@@ -5,6 +5,15 @@ local RECORD = "CcoAncillaryRecord"
 local CATEGORY = "AncillaryRecordContext.CategoryContext.Category"
 local UNEQUIPPED = " && IsContextValid(CharacterEquippedToContext) == false"
 local EMPTY_SLOT = 'AncillaryList.FirstContext(AncillaryRecordContext.Key == "")'
+local INFINITY = math.huge or 1 / 0
+local REPEATABLE_SUBCATEGORIES = {
+	banner = true,
+	banner_rune = true,
+	engineering_rune = true,
+	gift = true,
+	mark = true,
+	poison = true,
+}
 local item_definitions = {}
 
 local function value(cqi, expression)
@@ -113,9 +122,9 @@ function Campaign.item(key)
 		name = record:Call("OnscreenName") or key,
 		category = category,
 		subcategory = subcategory,
-		repeatable = subcategory == "banner" and not record:Call("UniqueToFaction") and not record:Call(
-			"UniqueToWorld"
-		),
+		repeatable = REPEATABLE_SUBCATEGORIES[subcategory] == true
+			and not record:Call("UniqueToFaction")
+			and not record:Call("UniqueToWorld"),
 		icon = record:Call("IconPath"),
 		rarity = record:Call("FrameState"),
 	}
@@ -239,7 +248,7 @@ function Campaign.quote(character, key)
 	end
 
 	local ok, price = pcall(cost_calculation, record)
-	if not ok or type(price) ~= "number" or price ~= price or price < 0 or price == math.huge then
+	if not ok or type(price) ~= "number" or price ~= price or price < 0 or price == INFINITY then
 		return nil, "shop_missing"
 	end
 
