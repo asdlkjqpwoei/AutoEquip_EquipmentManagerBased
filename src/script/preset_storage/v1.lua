@@ -1,374 +1,374 @@
 -- Data-only YAML for the preset libraries. Kept in each standalone pack under this versioned path.
-local storage = {}
-local escapes = { ['"'] = '"', ["\\"] = "\\", n = "\n", r = "\r", t = "\t", b = "\b", f = "\f" }
+local Storage = {}
+local Escapes = { ['"'] = '"', ["\\"] = "\\", n = "\n", r = "\r", t = "\t", b = "\b", f = "\f" }
 -- The campaign Lua runtime may omit math.huge.
 local INFINITY = math.huge or 1 / 0
 
-local function quote(value)
-	return '"' .. value:gsub('[%z\1-\31\127"\\]', function(character)
-		if character == '"' or character == "\\" then
-			return "\\" .. character
+local function Quote(Value)
+	return '"' .. Value:gsub('[%z\1-\31\127"\\]', function(Character)
+		if Character == '"' or Character == "\\" then
+			return "\\" .. Character
 		end
-		return string.format("\\x%02X", character:byte())
+		return string.format("\\x%02X", Character:byte())
 	end) .. '"'
 end
 
-local function key_text(key)
-	assert(type(key) == "string", "Invalid preset key")
-	if key:match("^[a-z_][a-z0-9_]*$") and key ~= "true" and key ~= "false" and key ~= "null" then
-		return key
+local function KeyText(Key)
+	assert(type(Key) == "string", "Invalid preset key")
+	if Key:match("^[a-z_][a-z0-9_]*$") and Key ~= "true" and Key ~= "false" and Key ~= "null" then
+		return Key
 	end
-	return quote(key)
+	return Quote(Key)
 end
 
-local function emit(value, prefix, indent, lines, depth)
-	assert(depth <= 16, "Preset nesting is too deep")
-	local kind = type(value)
-	if kind == "string" then
-		lines[#lines + 1] = prefix .. " " .. quote(value)
-	elseif kind == "number" or kind == "boolean" then
-		assert(kind ~= "number" or (value > -INFINITY and value < INFINITY and value == math.floor(value)),
+local function Emit(Value, Prefix, Indent, Lines, Depth)
+	assert(Depth <= 16, "Preset nesting is too deep")
+	local Kind = type(Value)
+	if Kind == "string" then
+		Lines[#Lines + 1] = Prefix .. " " .. Quote(Value)
+	elseif Kind == "number" or Kind == "boolean" then
+		assert(Kind ~= "number" or (Value > -INFINITY and Value < INFINITY and Value == math.floor(Value)),
 			"Invalid preset number")
-		lines[#lines + 1] = prefix .. " " .. tostring(value)
+		Lines[#Lines + 1] = Prefix .. " " .. tostring(Value)
 	else
-		assert(kind == "table", "Unsupported preset value")
-		local keys = {}
-		for key in pairs(value) do
-			keys[#keys + 1] = key
+		assert(Kind == "table", "Unsupported preset value")
+		local Keys = {}
+		for Key in pairs(Value) do
+			Keys[#Keys + 1] = Key
 		end
-		if #keys == 0 then
-			lines[#lines + 1] = prefix == "" and "{}" or prefix .. " {}"
+		if #Keys == 0 then
+			Lines[#Lines + 1] = Prefix == "" and "{}" or Prefix .. " {}"
 			return
 		end
 
-		if prefix ~= "" then
-			lines[#lines + 1] = prefix
+		if Prefix ~= "" then
+			Lines[#Lines + 1] = Prefix
 		end
-		local sequence = type(keys[1]) == "number"
-		if sequence then
-			assert(storage.is_sequence(value), "Invalid preset sequence")
+		local Sequence = type(Keys[1]) == "number"
+		if Sequence then
+			assert(Storage.is_sequence(Value), "Invalid preset sequence")
 		end
-		table.sort(keys)
-		for _, key in ipairs(keys) do
-			local child = indent .. (sequence and "-" or (key_text(key) .. ":"))
-			emit(value[key], child, indent .. "  ", lines, depth + 1)
+		table.sort(Keys)
+		for _, Key in ipairs(Keys) do
+			local Child = Indent .. (Sequence and "-" or (KeyText(Key) .. ":"))
+			Emit(Value[Key], Child, Indent .. "  ", Lines, Depth + 1)
 		end
 	end
 end
 
-function storage.encode(data)
-	assert(type(data) == "table", "Invalid preset document")
-	local lines = {}
-	emit(data, "", "", lines, 0)
-	return table.concat(lines, "\n") .. "\n"
+function Storage.encode(Data)
+	assert(type(Data) == "table", "Invalid preset document")
+	local Lines = {}
+	Emit(Data, "", "", Lines, 0)
+	return table.concat(Lines, "\n") .. "\n"
 end
 
-local function read_quoted(text)
-	local parts, index = {}, 2
+local function ReadQuoted(Text)
+	local Parts, Index = {}, 2
 	-- WH3's string.sub uses character positions. Lua's string length and byte indices are UTF-8 bytes.
-	while index <= #text do
-		local byte = text:byte(index)
-		if byte == 34 then
-			local rest = {}
-			for offset = index + 1, #text do
-				rest[#rest + 1] = string.char(text:byte(offset))
+	while Index <= #Text do
+		local Byte = Text:byte(Index)
+		if Byte == 34 then
+			local Rest = {}
+			for Offset = Index + 1, #Text do
+				Rest[#Rest + 1] = string.char(Text:byte(Offset))
 			end
-			return table.concat(parts), table.concat(rest)
+			return table.concat(Parts), table.concat(Rest)
 		end
 
-		local character = string.char(byte)
-		if byte == 92 then
-			index = index + 1
-			local escape = text:byte(index)
-			assert(escape, "Unclosed YAML escape")
-			local escaped = string.char(escape)
-			character = escapes[escaped]
-			if escaped == "x" then
-				local first, second = text:byte(index + 1, index + 2)
-				assert(first and second, "Invalid YAML hex escape")
-				local hex = string.char(first, second)
-				assert(hex:match("^%x%x$"), "Invalid YAML hex escape")
-				character = string.char(tonumber(hex, 16))
-				index = index + 2
+		local Character = string.char(Byte)
+		if Byte == 92 then
+			Index = Index + 1
+			local Escape = Text:byte(Index)
+			assert(Escape, "Unclosed YAML escape")
+			local Escaped = string.char(Escape)
+			Character = Escapes[Escaped]
+			if Escaped == "x" then
+				local First, Second = Text:byte(Index + 1, Index + 2)
+				assert(First and Second, "Invalid YAML hex escape")
+				local Hex = string.char(First, Second)
+				assert(Hex:match("^%x%x$"), "Invalid YAML hex escape")
+				Character = string.char(tonumber(Hex, 16))
+				Index = Index + 2
 			end
-			assert(character, "Invalid YAML escape")
+			assert(Character, "Invalid YAML escape")
 		end
-		parts[#parts + 1] = character
-		index = index + 1
+		Parts[#Parts + 1] = Character
+		Index = Index + 1
 	end
 	error("Unclosed YAML string")
 end
 
-local function mapping(text)
-	if text:sub(1, 1) == '"' then
-		local key, rest = read_quoted(text)
-		local value = rest:match("^:%s*(.*)$")
-		if value then
-			return key, value
+local function Mapping(Text)
+	if Text:sub(1, 1) == '"' then
+		local Key, Rest = ReadQuoted(Text)
+		local Value = Rest:match("^:%s*(.*)$")
+		if Value then
+			return Key, Value
 		end
 		return
 	end
-	return text:match("^([%w_./%-]+):%s*(.*)$")
+	return Text:match("^([%w_./%-]+):%s*(.*)$")
 end
 
-local function scalar(text)
-	if text:sub(1, 1) == '"' then
-		local value, rest = read_quoted(text)
-		assert(rest:match("^%s*$") or rest:match("^%s+#"), "Unexpected text after YAML string")
-		return value
+local function Scalar(Text)
+	if Text:sub(1, 1) == '"' then
+		local Value, Rest = ReadQuoted(Text)
+		assert(Rest:match("^%s*$") or Rest:match("^%s+#"), "Unexpected text after YAML string")
+		return Value
 	end
 
-	text = text:gsub("%s+#.*$", ""):match("^(.-)%s*$")
-	if text == "{}" or text == "[]" then
+	Text = Text:gsub("%s+#.*$", ""):match("^(.-)%s*$")
+	if Text == "{}" or Text == "[]" then
 		return {}
 	end
-	if text == "true" or text == "false" then
-		return text == "true"
+	if Text == "true" or Text == "false" then
+		return Text == "true"
 	end
-	if text:match("^-?%d+$") then
-		local number = tonumber(text)
-		assert(number and number > -INFINITY and number < INFINITY, "Invalid YAML number")
-		return number
+	if Text:match("^-?%d+$") then
+		local Number = tonumber(Text)
+		assert(Number and Number > -INFINITY and Number < INFINITY, "Invalid YAML number")
+		return Number
 	end
-	assert(text:match("^[%w_\128-\255][^:%[%]{}]*$"), "Unsupported YAML scalar")
-	return text
+	assert(Text:match("^[%w_\128-\255][^:%[%]{}]*$"), "Unsupported YAML scalar")
+	return Text
 end
 
-local function parse_block(lines, index, indent, depth)
-	assert(depth <= 16, "Preset nesting is too deep")
-	local result = {}
-	local sequence = lines[index].text:match("^%-%s") or lines[index].text == "-"
-	while lines[index] and lines[index].indent == indent do
-		local text = lines[index].text
-		local key, entry
-		if sequence then
-			key = #result + 1
-			entry = text == "-" and "" or text:match("^%-%s+(.*)$")
+local function ParseBlock(Lines, Index, Indent, Depth)
+	assert(Depth <= 16, "Preset nesting is too deep")
+	local Result = {}
+	local Sequence = Lines[Index].text:match("^%-%s") or Lines[Index].text == "-"
+	while Lines[Index] and Lines[Index].indent == Indent do
+		local Text = Lines[Index].text
+		local Key, Entry
+		if Sequence then
+			Key = #Result + 1
+			Entry = Text == "-" and "" or Text:match("^%-%s+(.*)$")
 		else
-			key, entry = mapping(text)
+			Key, Entry = Mapping(Text)
 		end
-		assert(key and entry and result[key] == nil, "Invalid or duplicate YAML entry on line " .. lines[index].number)
-		index = index + 1
+		assert(Key and Entry and Result[Key] == nil, "Invalid or duplicate YAML entry on line " .. Lines[Index].number)
+		Index = Index + 1
 
-		if entry == "" or entry:match("^#") then
-			assert(lines[index] and lines[index].indent > indent, "Missing YAML value for " .. tostring(key))
-			result[key], index = parse_block(lines, index, lines[index].indent, depth + 1)
+		if Entry == "" or Entry:match("^#") then
+			assert(Lines[Index] and Lines[Index].indent > Indent, "Missing YAML value for " .. tostring(Key))
+			Result[Key], Index = ParseBlock(Lines, Index, Lines[Index].indent, Depth + 1)
 		else
-			result[key] = scalar(entry)
+			Result[Key] = Scalar(Entry)
 		end
 	end
-	return result, index
+	return Result, Index
 end
 
-function storage.decode(text)
-	local lines = {}
-	local ended = false
-	text = text:gsub("^\239\187\191", "")
-	local number = 0
-	for raw in (text .. "\n"):gmatch("([^\n]*)\n") do
-		number = number + 1
-		local spaces, content = raw:gsub("\r$", ""):match("^( *)(.-)%s*$")
-		if content ~= "" and content:sub(1, 1) ~= "#" then
-			assert(not ended, "Unexpected text after the YAML document")
-			if content == "..." and #spaces == 0 then
-				ended = true
-			elseif content ~= "---" or #lines ~= 0 or #spaces ~= 0 then
-				local last = { indent = #spaces, text = content, number = number }
-				lines[#lines + 1] = last
-				local entry = content:match("^%-%s+(.*)$")
-				if entry and mapping(entry) then
-					last.text = "-"
-					lines[#lines + 1] = { indent = #spaces + 2, text = entry, number = number }
+function Storage.decode(Text)
+	local Lines = {}
+	local Ended = false
+	Text = Text:gsub("^\239\187\191", "")
+	local Number = 0
+	for Raw in (Text .. "\n"):gmatch("([^\n]*)\n") do
+		Number = Number + 1
+		local Spaces, Content = Raw:gsub("\r$", ""):match("^( *)(.-)%s*$")
+		if Content ~= "" and Content:sub(1, 1) ~= "#" then
+			assert(not Ended, "Unexpected text after the YAML document")
+			if Content == "..." and #Spaces == 0 then
+				Ended = true
+			elseif Content ~= "---" or #Lines ~= 0 or #Spaces ~= 0 then
+				local Last = { indent = #Spaces, text = Content, number = Number }
+				Lines[#Lines + 1] = Last
+				local Entry = Content:match("^%-%s+(.*)$")
+				if Entry and Mapping(Entry) then
+					Last.text = "-"
+					Lines[#Lines + 1] = { indent = #Spaces + 2, text = Entry, number = Number }
 				end
 			end
 		end
 	end
-	assert(lines[1] and lines[1].indent == 0, "Missing YAML document")
-	if #lines == 1 and lines[1].text == "{}" then
+	assert(Lines[1] and Lines[1].indent == 0, "Missing YAML document")
+	if #Lines == 1 and Lines[1].text == "{}" then
 		return {}
 	end
-	local result, index = parse_block(lines, 1, 0, 0)
-	assert(index > #lines, "Inconsistent YAML indentation")
-	return result
+	local Result, Index = ParseBlock(Lines, 1, 0, 0)
+	assert(Index > #Lines, "Inconsistent YAML indentation")
+	return Result
 end
 
-function storage.is_sequence(value, check)
-	if type(value) ~= "table" then
+function Storage.is_sequence(Value, Check)
+	if type(Value) ~= "table" then
 		return false
 	end
-	local length = #value
-	for key, item in pairs(value) do
-		if type(key) ~= "number" or key < 1 or key > length or key % 1 ~= 0 or (check and not check(item)) then
+	local Length = #Value
+	for Key, Item in pairs(Value) do
+		if type(Key) ~= "number" or Key < 1 or Key > Length or Key % 1 ~= 0 or (Check and not Check(Item)) then
 			return false
 		end
 	end
-	for i = 1, length do
-		if value[i] == nil then
+	for i = 1, Length do
+		if Value[i] == nil then
 			return false
 		end
 	end
 	return true
 end
 
-function storage.is_string(value)
-	return type(value) == "string" and value ~= ""
+function Storage.is_string(Value)
+	return type(Value) == "string" and Value ~= ""
 end
 
-function storage.read(path)
-	local file, problem, code = io.open(path, "rb")
-	if not file then
-		if code == 2 or (problem and problem:lower():match("no such file")) then
+function Storage.read(Path)
+	local File, Problem, Code = io.open(Path, "rb")
+	if not File then
+		if Code == 2 or (Problem and Problem:lower():match("no such file")) then
 			return nil
 		end
-		return nil, problem or "Cannot open " .. path
+		return nil, Problem or "Cannot open " .. Path
 	end
 
-	local text, read_error = file:read("*a")
-	file:close()
-	return text, not text and (read_error or "Cannot read " .. path) or nil
+	local Text, ReadError = File:read("*a")
+	File:close()
+	return Text, not Text and (ReadError or "Cannot read " .. Path) or nil
 end
 
-local function read_document(path, decode)
-	local text, problem = storage.read(path)
-	if not text then
-		return nil, nil, problem
+local function ReadDocument(Path, Decode)
+	local Text, Problem = Storage.read(Path)
+	if not Text then
+		return nil, nil, Problem
 	end
-	local ok, data = pcall(decode, text)
-	if not ok or not data then
-		return nil, nil, "Invalid preset file " .. path .. (not ok and (": " .. tostring(data)) or "")
+	local Ok, Data = pcall(Decode, Text)
+	if not Ok or not Data then
+		return nil, nil, "Invalid preset file " .. Path .. (not Ok and (": " .. tostring(Data)) or "")
 	end
-	return data, text
+	return Data, Text
 end
 
-function storage.load(path, decode)
-	local data, contents, problem = read_document(path, decode)
-	if data then
-		return data, contents, false
+function Storage.load(Path, Decode)
+	local Data, Contents, Problem = ReadDocument(Path, Decode)
+	if Data then
+		return Data, Contents, false
 	end
-	local backup, previous, backup_problem = read_document(path .. ".bak", decode)
-	return backup, previous, backup ~= nil, problem or backup_problem
+	local Backup, Previous, BackupProblem = ReadDocument(Path .. ".bak", Decode)
+	return Backup, Previous, Backup ~= nil, Problem or BackupProblem
 end
 
-local function write_verified(path, text)
-	local file, problem = io.open(path, "wb")
-	if not file then
-		return false, problem or "Cannot open " .. path
+local function WriteVerified(Path, Text)
+	local File, Problem = io.open(Path, "wb")
+	if not File then
+		return false, Problem or "Cannot open " .. Path
 	end
-	local written, write_error = file:write(text)
-	local closed, close_error = file:close()
-	if not written or not closed then
-		return false, write_error or close_error or "Cannot write " .. path
+	local Written, WriteError = File:write(Text)
+	local Closed, CloseError = File:close()
+	if not Written or not Closed then
+		return false, WriteError or CloseError or "Cannot write " .. Path
 	end
-	if storage.read(path) ~= text then
-		return false, "Could not verify " .. path
+	if Storage.read(Path) ~= Text then
+		return false, "Could not verify " .. Path
 	end
 	return true
 end
 
-function storage.save(path, contents, previous, recovered)
+function Storage.save(Path, Contents, Previous, Recovered)
 	-- Verify a complete backup before opening the main file for writing.
-	if not recovered then
-		local ok, problem = write_verified(path .. ".bak", previous or contents)
-		if not ok then
-			return false, problem
+	if not Recovered then
+		local Ok, Problem = WriteVerified(Path .. ".bak", Previous or Contents)
+		if not Ok then
+			return false, Problem
 		end
 	end
-	return write_verified(path, contents)
+	return WriteVerified(Path, Contents)
 end
 
-local function normalize(path)
-	return (path:gsub("\\", "/"):gsub("/+$", ""))
+local function Normalize(Path)
+	return (Path:gsub("\\", "/"):gsub("/+$", ""))
 end
 
-local function absolute(path, game)
-	path = normalize(path)
-	if path:match("^[a-zA-Z]:/") or path:sub(1, 1) == "/" then
-		return path
+local function Absolute(Path, Game)
+	Path = Normalize(Path)
+	if Path:match("^[a-zA-Z]:/") or Path:sub(1, 1) == "/" then
+		return Path
 	end
-	return game .. "/" .. path
+	return Game .. "/" .. Path
 end
 
-local function exists(path)
-	local file = io.open(path, "rb")
-	if file then
-		file:close()
+local function Exists(Path)
+	local File = io.open(Path, "rb")
+	if File then
+		File:close()
 		return true
 	end
 	return false
 end
 
-local function manifest_root(manifest, name, game, data)
-	if not manifest then
+local function ManifestRoot(Manifest, Name, Game, Data)
+	if not Manifest then
 		return nil
 	end
-	local mod, directories = nil, { data }
-	for directive, value in manifest:gmatch('([%a_]+)%s+"([^"]+)"%s*;') do
-		if directive == "add_working_directory" then
-			directories[#directories + 1] = absolute(value, game)
-		elseif directive == "mod" then
-			local candidate = normalize(value)
-			local basename = candidate:match("([^/]+)$")
-			if basename and basename:lower() == name:lower() then
-				mod = candidate
+	local Mod, Directories = nil, { Data }
+	for Directive, Value in Manifest:gmatch('([%a_]+)%s+"([^"]+)"%s*;') do
+		if Directive == "add_working_directory" then
+			Directories[#Directories + 1] = Absolute(Value, Game)
+		elseif Directive == "mod" then
+			local Candidate = Normalize(Value)
+			local Basename = Candidate:match("([^/]+)$")
+			if Basename and Basename:lower() == Name:lower() then
+				Mod = Candidate
 			end
 		end
 	end
-	if not mod then
+	if not Mod then
 		return nil
 	end
-	if mod:match("/") then
-		local path = absolute(mod, game)
-		if exists(path) then
-			return path:match("^(.*)/[^/]+$")
+	if Mod:match("/") then
+		local Path = Absolute(Mod, Game)
+		if Exists(Path) then
+			return Path:match("^(.*)/[^/]+$")
 		end
 		return nil
 	end
-	for _, directory in ipairs(directories) do
-		if exists(directory .. "/" .. name) then
-			return directory
+	for _, Directory in ipairs(Directories) do
+		if Exists(Directory .. "/" .. Name) then
+			return Directory
 		end
 	end
 end
 
-function storage.mod_root(pack_name, workshop_id)
+function Storage.mod_root(PackName, WorkshopId)
 	if not common or not common.vfs_working_directory then
 		return "."
 	end
 	-- Relative disk paths start in the game folder. The VFS directory can be a Workshop folder.
-	local game, data = ".", "data"
+	local Game, Data = ".", "data"
 
-	local appdata = os.getenv("APPDATA")
-	local ca = appdata and normalize(appdata) .. "/The Creative Assembly/"
-	local manifest = ca and storage.read(ca .. "TWMM/games/wh3/used_mods.txt")
-	local root = manifest_root(manifest, pack_name, game, data)
-	if not root then
-		root = manifest_root(storage.read(game .. "/used_mods.txt"), pack_name, game, data)
+	local Appdata = os.getenv("APPDATA")
+	local Ca = Appdata and Normalize(Appdata) .. "/The Creative Assembly/"
+	local Manifest = Ca and Storage.read(Ca .. "TWMM/games/wh3/used_mods.txt")
+	local Root = ManifestRoot(Manifest, PackName, Game, Data)
+	if not Root then
+		Root = ManifestRoot(Storage.read(Game .. "/used_mods.txt"), PackName, Game, Data)
 	end
-	if not root and ca then
-		root = manifest_root(storage.read(ca .. "Warhammer3/scripts/user.script.txt"), pack_name, game, data)
+	if not Root and Ca then
+		Root = ManifestRoot(Storage.read(Ca .. "Warhammer3/scripts/user.script.txt"), PackName, Game, Data)
 	end
-	if root then
-		return root
+	if Root then
+		return Root
 	end
 
-	if exists(data .. "/" .. pack_name) then
-		return data
+	if Exists(Data .. "/" .. PackName) then
+		return Data
 	end
-	local directory = common.vfs_working_directory()
-	if type(directory) == "string" and directory ~= "" then
-		local root = normalize(directory)
-		if exists(root .. "/" .. pack_name) then
-			return root
+	local Directory = common.vfs_working_directory()
+	if type(Directory) == "string" and Directory ~= "" then
+		local Root = Normalize(Directory)
+		if Exists(Root .. "/" .. PackName) then
+			return Root
 		end
 	end
-	if workshop_id then
-		local workshop = "../../workshop/content/1142710/" .. workshop_id
-		if exists(workshop .. "/" .. pack_name) then
-			return workshop
+	if WorkshopId then
+		local Workshop = "../../workshop/content/1142710/" .. WorkshopId
+		if Exists(Workshop .. "/" .. PackName) then
+			return Workshop
 		end
 	end
-	return nil, "Cannot locate the mod directory for " .. pack_name
+	return nil, "Cannot locate the mod directory for " .. PackName
 end
 
-return storage
+return Storage
 

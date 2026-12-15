@@ -1,6 +1,6 @@
 local Localization = {}
 
-local en = {
+local En = {
 	entry_tooltip = "Auto Equip",
 	empty_preset = "New preset",
 	numbered_preset = "Preset %d",
@@ -82,7 +82,7 @@ local en = {
 	enchanted_item = "Enchanted item",
 }
 
-local zh_cn = {
+local ZhCn = {
 	entry_tooltip = "自动装备",
 	empty_preset = "新预设",
 	numbered_preset = "预设 %d",
@@ -164,7 +164,7 @@ local zh_cn = {
 	enchanted_item = "魔法物品",
 }
 
-local zh_tw = {
+local ZhTw = {
 	entry_tooltip = "自動裝備",
 	empty_preset = "新預設",
 	numbered_preset = "預設 %d",
@@ -247,30 +247,30 @@ local zh_tw = {
 }
 
 -- LocLanguage uses CN for Simplified Chinese and ZH for Traditional Chinese.
-local chinese_locales = {
-	cn = zh_cn,
-	schinese = zh_cn,
-	zh_cn = zh_cn,
-	zh_hans = zh_cn,
-	zh_hans_cn = zh_cn,
-	["简体中文"] = zh_cn,
-	zh = zh_tw,
-	tchinese = zh_tw,
-	zh_tw = zh_tw,
-	zh_hk = zh_tw,
-	zh_hant = zh_tw,
-	zh_hant_tw = zh_tw,
-	zh_hant_hk = zh_tw,
-	["繁體中文"] = zh_tw,
+local ChineseLocales = {
+	cn = ZhCn,
+	schinese = ZhCn,
+	zh_cn = ZhCn,
+	zh_hans = ZhCn,
+	zh_hans_cn = ZhCn,
+	["简体中文"] = ZhCn,
+	zh = ZhTw,
+	tchinese = ZhTw,
+	zh_tw = ZhTw,
+	zh_hk = ZhTw,
+	zh_hant = ZhTw,
+	zh_hant_tw = ZhTw,
+	zh_hant_hk = ZhTw,
+	["繁體中文"] = ZhTw,
 }
 
-function Localization.for_language(language)
-	if type(language) ~= "string" then
-		return en
+function Localization.for_language(Language)
+	if type(Language) ~= "string" then
+		return En
 	end
 
-	local key = language:lower():match("^%s*(.-)%s*$"):gsub("-", "_")
-	return chinese_locales[key] or en
+	local Key = Language:lower():match("^%s*(.-)%s*$"):gsub("-", "_")
+	return ChineseLocales[Key] or En
 end
 
 return Localization

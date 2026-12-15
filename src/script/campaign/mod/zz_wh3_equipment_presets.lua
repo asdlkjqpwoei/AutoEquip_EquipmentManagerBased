@@ -2,17 +2,17 @@ if cm:is_multiplayer() then
 	return
 end
 
-local campaign = core:load_global_script("script/equipment_presets/campaign")
+local Campaign = core:load_global_script("script/equipment_presets/campaign")
 local Presets = core:load_global_script("script/equipment_presets/presets")
-if not campaign or not Presets then
+if not Campaign or not Presets then
 	return
 end
 
-local presets = Presets.new(campaign)
+local presets = Presets.new(Campaign)
 presets:register_save_callbacks()
 
-local function start_after_first_tick()
-	if not package.loaded.xyz_ancillary_panel or not campaign.shop_available() then
+local function StartAfterFirstTick()
+	if not package.loaded.xyz_ancillary_panel or not Campaign.shop_available() then
 		ModLog(
 			"[AutoEquip_EquipmentManagerBased] Equipment Manager (!ancillary_panel.pack, Workshop 3253398688) "
 				.. "is required and did not initialize. Enable it and reload the campaign."
@@ -20,14 +20,14 @@ local function start_after_first_tick()
 		return
 	end
 
-	local ui = core:load_global_script("script/equipment_presets/ui")
-	if not ui then
+	local Ui = core:load_global_script("script/equipment_presets/ui")
+	if not Ui then
 		return
 	end
 
 	presets:start()
-	ui.start(presets, campaign)
+	Ui.start(presets, Campaign)
 end
 
 -- Equipment Manager exposes its price function and purchase listener on the first tick.
-cm:add_post_first_tick_callback(start_after_first_tick)
+cm:add_post_first_tick_callback(StartAfterFirstTick)

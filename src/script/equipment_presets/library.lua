@@ -1,141 +1,141 @@
 local Library = {}
 Library.__index = Library
 
-local storage = core:load_global_script("script/preset_storage/v1")
+local Storage = core:load_global_script("script/preset_storage/v1")
 local YAML_FILE = "auto_equip_local_presets.yaml"
 local NAME_LIMIT = 120
 
-local function empty()
+local function Empty()
 	return { version = 1, next_id = 1, by_type = {} }
 end
 
-local function copy_items(items)
-	local copy = {}
-	for i, key in ipairs(items) do
-		copy[i] = key
+local function CopyItems(Items)
+	local Copy = {}
+	for i, Key in ipairs(Items) do
+		Copy[i] = Key
 	end
-	return copy
+	return Copy
 end
 
-local function clean_name(name)
-	return (name:gsub("[%z\1-\31\127%[%]]", ""):match("^%s*(.-)%s*$"))
+local function CleanName(Name)
+	return (Name:gsub("[%z\1-\31\127%[%]]", ""):match("^%s*(.-)%s*$"))
 end
 
-local function valid_preset(preset)
-	return type(preset) == "table" and storage.is_string(preset.name)
-		and storage.is_sequence(preset.items, storage.is_string) and #preset.items > 0
+local function ValidPreset(Preset)
+	return type(Preset) == "table" and Storage.is_string(Preset.name)
+		and Storage.is_sequence(Preset.items, Storage.is_string) and #Preset.items > 0
 end
 
-local function decode_yaml(text)
-	local data = storage.decode(text)
-	local next_id = data.next_id
-	assert(data.version == 1 and type(data.by_type) == "table", "Invalid equipment preset structure")
-	assert(type(next_id) == "number" and next_id >= 1 and next_id % 1 == 0, "Invalid next equipment preset ID")
+local function DecodeYaml(Text)
+	local Data = Storage.decode(Text)
+	local NextId = Data.next_id
+	assert(Data.version == 1 and type(Data.by_type) == "table", "Invalid equipment preset structure")
+	assert(type(NextId) == "number" and NextId >= 1 and NextId % 1 == 0, "Invalid next equipment preset ID")
 
-	local function valid_id(id)
-		return type(id) == "number" and id >= 1 and id < next_id and id % 1 == 0
+	local function ValidId(Id)
+		return type(Id) == "number" and Id >= 1 and Id < NextId and Id % 1 == 0
 	end
 
-	local ids = {}
-	for key, list in pairs(data.by_type) do
-		assert(storage.is_string(key) and storage.is_sequence(list, valid_preset), "Invalid equipment preset list")
-		for _, preset in ipairs(list) do
-			assert(valid_id(preset.id) and not ids[preset.id], "Invalid or duplicate equipment preset ID")
-			ids[preset.id] = true
+	local Ids = {}
+	for Key, List in pairs(Data.by_type) do
+		assert(Storage.is_string(Key) and Storage.is_sequence(List, ValidPreset), "Invalid equipment preset list")
+		for _, Preset in ipairs(List) do
+			assert(ValidId(Preset.id) and not Ids[Preset.id], "Invalid or duplicate equipment preset ID")
+			Ids[Preset.id] = true
 		end
 	end
-	return data
+	return Data
 end
 
-function Library.open(path)
-	if not path then
-		local root, problem = storage.mod_root("AutoEquip_EquipmentManagerBased.pack", "3849018123")
-		if not root then
-			return nil, problem
+function Library.open(Path)
+	if not Path then
+		local Root, Problem = Storage.mod_root("AutoEquip_EquipmentManagerBased.pack", "3849018123")
+		if not Root then
+			return nil, Problem
 		end
-		path = root .. "/" .. YAML_FILE
+		Path = Root .. "/" .. YAML_FILE
 	end
 
-	local data, contents, _, problem = storage.load(path, decode_yaml)
-	if not data and problem then
-		return nil, problem
+	local Data, Contents, _, Problem = Storage.load(Path, DecodeYaml)
+	if not Data and Problem then
+		return nil, Problem
 	end
 
-	return setmetatable({ data = data or empty(), path = path, contents = contents }, Library)
+	return setmetatable({ data = Data or Empty(), path = Path, contents = Contents }, Library)
 end
 
 function Library:write()
-	local current, previous, recovered, problem = storage.load(self.path, decode_yaml)
-	if not current and problem then
-		return false, problem
+	local Current, Previous, Recovered, Problem = Storage.load(self.path, DecodeYaml)
+	if not Current and Problem then
+		return false, Problem
 	end
-	if previous ~= self.contents then
+	if Previous ~= self.contents then
 		return false, "The equipment preset file changed since it was opened"
 	end
 
-	local contents = storage.encode(self.data)
-	local ok, write_error = storage.save(self.path, contents, previous, recovered)
-	if ok then
-		self.contents = contents
+	local Contents = Storage.encode(self.data)
+	local Ok, WriteError = Storage.save(self.path, Contents, Previous, Recovered)
+	if Ok then
+		self.contents = Contents
 	end
-	return ok, write_error
+	return Ok, WriteError
 end
 
-function Library:list(key)
-	return self.data.by_type[key] or {}
+function Library:list(Key)
+	return self.data.by_type[Key] or {}
 end
 
-function Library:save(key, index, name, items)
-	name = clean_name(name)
-	if name == "" or #name > NAME_LIMIT then
+function Library:save(Key, Index, Name, Items)
+	Name = CleanName(Name)
+	if Name == "" or #Name > NAME_LIMIT then
 		return nil, "bad_name"
 	end
-	if #items == 0 then
+	if #Items == 0 then
 		return nil, "empty"
 	end
 
-	local list = self:list(key)
-	if index and not list[index] then
+	local List = self:list(Key)
+	if Index and not List[Index] then
 		return nil, "missing_preset"
 	end
 
-	for i, preset in ipairs(list) do
-		if i ~= index and preset.name == name then
+	for i, Preset in ipairs(List) do
+		if i ~= Index and Preset.name == Name then
 			return nil, "name_exists"
 		end
 	end
 
-	index = index or #list + 1
-	local previous, next_id = list[index], self.data.next_id
-	local id = previous and previous.id or next_id
-	if not previous then
-		self.data.next_id = next_id + 1
+	Index = Index or #List + 1
+	local Previous, NextId = List[Index], self.data.next_id
+	local Id = Previous and Previous.id or NextId
+	if not Previous then
+		self.data.next_id = NextId + 1
 	end
-	self.data.by_type[key] = list
-	list[index] = { id = id, name = name, items = copy_items(items) }
-	local ok, problem = self:write()
-	if ok then
-		return index
+	self.data.by_type[Key] = List
+	List[Index] = { id = Id, name = Name, items = CopyItems(Items) }
+	local Ok, Problem = self:write()
+	if Ok then
+		return Index
 	end
 
-	list[index], self.data.next_id = previous, next_id
-	return nil, "library_write_failed", problem
+	List[Index], self.data.next_id = Previous, NextId
+	return nil, "library_write_failed", Problem
 end
 
-function Library:delete(key, index)
-	local list = self:list(key)
-	if not index or not list[index] then
+function Library:delete(Key, Index)
+	local List = self:list(Key)
+	if not Index or not List[Index] then
 		return nil, "missing_preset"
 	end
 
-	local preset = table.remove(list, index)
-	local ok, problem = self:write()
-	if ok then
-		return preset
+	local Preset = table.remove(List, Index)
+	local Ok, Problem = self:write()
+	if Ok then
+		return Preset
 	end
 
-	table.insert(list, index, preset)
-	return nil, "library_write_failed", problem
+	table.insert(List, Index, Preset)
+	return nil, "library_write_failed", Problem
 end
 
 return Library

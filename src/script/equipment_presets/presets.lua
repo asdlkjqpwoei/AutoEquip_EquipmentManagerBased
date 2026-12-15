@@ -8,376 +8,376 @@ local MATCHES_PER_CALLBACK = 8
 local STEP_MS = 80
 local MAX_WAIT_STEPS = 20
 
-local function new_state()
+local function NewState()
 	return { auto_buy = true, bindings = {} }
 end
 
-local function copy_items(items)
-	local copy = {}
-	for i, key in ipairs(items) do
-		copy[i] = key
+local function CopyItems(Items)
+	local Copy = {}
+	for i, Key in ipairs(Items) do
+		Copy[i] = Key
 	end
-	return copy
+	return Copy
 end
 
-function Presets.new(engine)
+function Presets.new(Engine)
 	return setmetatable({
-		engine = engine,
-		state = new_state(),
+		engine = Engine,
+		state = NewState(),
 		jobs = {},
 		pending_recruits = {},
 	}, Presets)
 end
 
 function Presets:initialize_library()
-	local library, problem = Library.open()
+	local library, Problem = Library.open()
 	self.library = library
 	if not library then
-		script_error(LOG_PREFIX .. tostring(problem))
+		script_error(LOG_PREFIX .. tostring(Problem))
 	end
 end
 
 function Presets:register_save_callbacks()
-	local function save_game_state(context)
-		cm:save_named_value(SAVE_KEY, self.state, context)
+	local function SaveGameState(Context)
+		cm:save_named_value(SAVE_KEY, self.state, Context)
 	end
 
-	cm:add_saving_game_callback(save_game_state)
+	cm:add_saving_game_callback(SaveGameState)
 
-	local function load_game_state(context)
-		local saved = cm:load_named_value(SAVE_KEY, {}, context)
-		self.state = type(saved) == "table" and saved or new_state()
+	local function LoadGameState(Context)
+		local Saved = cm:load_named_value(SAVE_KEY, {}, Context)
+		self.state = type(Saved) == "table" and Saved or NewState()
 		self.state.auto_buy = self.state.auto_buy ~= false
 		if type(self.state.bindings) ~= "table" then
 			self.state.bindings = {}
 		end
 	end
 
-	cm:add_loading_game_callback(load_game_state)
+	cm:add_loading_game_callback(LoadGameState)
 end
 
 function Presets:start()
 	self:initialize_library()
 
-	local function on_character_recruited(context)
-		self:on_recruited(context:character())
+	local function OnCharacterRecruited(Context)
+		self:on_recruited(Context:character())
 	end
 
-	core:add_listener("wh3_equipment_presets_recruit", "CharacterRecruited", true, on_character_recruited, true)
+	core:add_listener("wh3_equipment_presets_recruit", "CharacterRecruited", true, OnCharacterRecruited, true)
 end
 
-function Presets:list(character)
-	local key = self.engine.type_key(character)
-	return self.library and self.library:list(key) or {}
+function Presets:list(Character)
+	local Key = self.engine.type_key(Character)
+	return self.library and self.library:list(Key) or {}
 end
 
-function Presets:save(character, index, name, items)
+function Presets:save(Character, Index, Name, Items)
 	if not self.library then
 		return nil, "library_unavailable"
 	end
 
-	local saved, reason, problem = self.library:save(self.engine.type_key(character), index, name, items)
-	if problem then
-		script_error(LOG_PREFIX .. tostring(problem))
+	local Saved, Reason, Problem = self.library:save(self.engine.type_key(Character), Index, Name, Items)
+	if Problem then
+		script_error(LOG_PREFIX .. tostring(Problem))
 	end
-	return saved, reason
+	return Saved, Reason
 end
 
-function Presets:delete(character, index)
+function Presets:delete(Character, Index)
 	if not self.library then
 		return nil, "library_unavailable"
 	end
 
-	local key = self.engine.type_key(character)
-	local preset, reason, problem = self.library:delete(key, index)
-	if problem then
-		script_error(LOG_PREFIX .. tostring(problem))
+	local Key = self.engine.type_key(Character)
+	local Preset, Reason, Problem = self.library:delete(Key, Index)
+	if Problem then
+		script_error(LOG_PREFIX .. tostring(Problem))
 	end
-	if not preset then
-		return nil, reason
+	if not Preset then
+		return nil, Reason
 	end
 
-	local binding = self.state.bindings[key]
-	if binding and binding.preset_id == preset.id then
-		self.state.bindings[key] = nil
+	local Binding = self.state.bindings[Key]
+	if Binding and Binding.preset_id == Preset.id then
+		self.state.bindings[Key] = nil
 	end
 	return true
 end
 
-function Presets:binding(character)
-	local binding = self.state.bindings[self.engine.type_key(character)]
-	if not binding then
+function Presets:binding(Character)
+	local Binding = self.state.bindings[self.engine.type_key(Character)]
+	if not Binding then
 		return
 	end
 
-	for _, preset in ipairs(self:list(character)) do
-		if preset.id == binding.preset_id then
-			return preset, binding
+	for _, Preset in ipairs(self:list(Character)) do
+		if Preset.id == Binding.preset_id then
+			return Preset, Binding
 		end
 	end
 end
 
-function Presets:disable_binding(character)
-	self.state.bindings[self.engine.type_key(character)] = nil
+function Presets:disable_binding(Character)
+	self.state.bindings[self.engine.type_key(Character)] = nil
 end
 
 function Presets:is_busy()
 	return self.active_job ~= nil
 end
 
-function Presets:apply(cqi, index, apply_to_type)
-	local engine = self.engine
-	local character = engine.character(cqi)
-	local preset = character and self:list(character)[index]
-	if not preset then
+function Presets:apply(Cqi, Index, ApplyToType)
+	local Engine = self.engine
+	local Character = Engine.character(Cqi)
+	local Preset = Character and self:list(Character)[Index]
+	if not Preset then
 		return false, "missing_preset"
 	end
 	if self:is_busy() then
 		return false, "busy"
 	end
-	if not engine.local_turn() then
+	if not Engine.local_turn() then
 		return false, "turn"
 	end
 
-	local targets = { cqi }
-	if apply_to_type then
-		if not engine.can_share(character) then
+	local Targets = { Cqi }
+	if ApplyToType then
+		if not Engine.can_share(Character) then
 			return false, "unique"
 		end
 
-		local key = engine.type_key(character)
-		local binding = { preset_id = preset.id, seen = { [tostring(cqi)] = true } }
-		for _, other in ipairs(engine.other_characters(character)) do
-			targets[#targets + 1] = other
-			binding.seen[tostring(other)] = true
+		local Key = Engine.type_key(Character)
+		local Binding = { preset_id = Preset.id, seen = { [tostring(Cqi)] = true } }
+		for _, Other in ipairs(Engine.other_characters(Character)) do
+			Targets[#Targets + 1] = Other
+			Binding.seen[tostring(Other)] = true
 		end
-		self.state.bindings[key] = binding
+		self.state.bindings[Key] = Binding
 	end
-	self:enqueue(preset, targets, false)
+	self:enqueue(Preset, Targets, false)
 	return true
 end
 
-function Presets:on_recruited(character)
-	local engine = self.engine
-	if not engine.is_local(character) then
+function Presets:on_recruited(Character)
+	local Engine = self.engine
+	if not Engine.is_local(Character) then
 		return
 	end
 
-	local cqi = character:command_queue_index()
-	local id = tostring(cqi)
-	local key = engine.type_key(character)
-	local preset, binding = self:binding(character)
-	if not preset or binding.seen[id] or self.pending_recruits[id] then
+	local Cqi = Character:command_queue_index()
+	local Id = tostring(Cqi)
+	local Key = Engine.type_key(Character)
+	local Preset, Binding = self:binding(Character)
+	if not Preset or Binding.seen[Id] or self.pending_recruits[Id] then
 		return
 	end
 
-	self.pending_recruits[id] = true
+	self.pending_recruits[Id] = true
 
 	-- Recruitment may fire twice for one lord while the army is being created.
-	local function apply_bound_preset_to_recruit()
-		self.pending_recruits[id] = nil
-		local recruit = engine.character(cqi)
+	local function ApplyBoundPresetToRecruit()
+		self.pending_recruits[Id] = nil
+		local Recruit = Engine.character(Cqi)
 		if
-			not recruit
-			or not engine.can_share(recruit)
-			or not engine.local_turn()
-			or engine.type_key(recruit) ~= key
-			or self.state.bindings[key] ~= binding
-			or binding.seen[id]
+			not Recruit
+			or not Engine.can_share(Recruit)
+			or not Engine.local_turn()
+			or Engine.type_key(Recruit) ~= Key
+			or self.state.bindings[Key] ~= Binding
+			or Binding.seen[Id]
 		then
 			return
 		end
 
-		local current = self:binding(recruit)
-		if current then
-			binding.seen[id] = true
-			self:enqueue(current, { cqi }, true)
+		local Current = self:binding(Recruit)
+		if Current then
+			Binding.seen[Id] = true
+			self:enqueue(Current, { Cqi }, true)
 		end
 	end
 
-	cm:real_callback(apply_bound_preset_to_recruit, 160)
+	cm:real_callback(ApplyBoundPresetToRecruit, 160)
 end
 
-local function wait_for(condition, finish)
-	local attempts = 0
+local function WaitFor(Condition, Finish)
+	local Attempts = 0
 
-	local function poll()
-		local ok, met = pcall(condition)
-		if not ok then
-			script_error(LOG_PREFIX .. tostring(met))
-			finish(false)
-		elseif met or attempts >= MAX_WAIT_STEPS then
-			finish(met)
+	local function Poll()
+		local Ok, Met = pcall(Condition)
+		if not Ok then
+			script_error(LOG_PREFIX .. tostring(Met))
+			Finish(false)
+		elseif Met or Attempts >= MAX_WAIT_STEPS then
+			Finish(Met)
 		else
-			attempts = attempts + 1
-			cm:real_callback(poll, STEP_MS)
+			Attempts = Attempts + 1
+			cm:real_callback(Poll, STEP_MS)
 		end
 	end
 
-	poll()
+	Poll()
 end
 
-function Presets:stop_buying(job, key, price, treasury)
+function Presets:stop_buying(Job, Key, Price, Treasury)
 	self.state.auto_buy = false
-	job.report.shortage = { key = key, price = price, treasury = treasury }
+	Job.report.shortage = { key = Key, price = Price, treasury = Treasury }
 	if self.on_shortage then
-		local ok, failure = pcall(self.on_shortage, job.report.shortage)
-		if not ok then
-			script_error(LOG_PREFIX .. tostring(failure))
+		local Ok, Failure = pcall(self.on_shortage, Job.report.shortage)
+		if not Ok then
+			script_error(LOG_PREFIX .. tostring(Failure))
 		end
 	end
 end
 
-function Presets:apply_item(cqi, key, quantity, wanted, job, finish, checked_character)
-	local engine = self.engine
+function Presets:apply_item(Cqi, Key, Quantity, Wanted, Job, Finish, CheckedCharacter)
+	local Engine = self.engine
 
-	local function equip_from_pool(allow_purchase, character)
-		character = character or engine.character(cqi)
-		if not character or not engine.local_turn() then
-			return finish("turn")
+	local function EquipFromPool(AllowPurchase, Character)
+		Character = Character or Engine.character(Cqi)
+		if not Character or not Engine.local_turn() then
+			return Finish("turn")
 		end
 
-		local equipped_count = engine.equipped_count(character, key)
-		if equipped_count >= quantity then
-			return finish("matched", character)
+		local EquippedCount = Engine.equipped_count(Character, Key)
+		if EquippedCount >= Quantity then
+			return Finish("matched", Character)
 		end
 
-		local status, command = engine.prepare(character, key, wanted)
-		if status == "ready" then
-			engine.equip(cqi, command)
-			return wait_for(function()
-				local target = engine.character(cqi)
-				return target and engine.equipped_count(target, key) > equipped_count
-			end, function(equipped)
-				finish(equipped and "equipped" or "equip_failed")
+		local Status, Command = Engine.prepare(Character, Key, Wanted)
+		if Status == "ready" then
+			Engine.equip(Cqi, Command)
+			return WaitFor(function()
+				local Target = Engine.character(Cqi)
+				return Target and Engine.equipped_count(Target, Key) > EquippedCount
+			end, function(Equipped)
+				Finish(Equipped and "equipped" or "equip_failed")
 			end)
 		end
-		if status ~= "missing" or not allow_purchase or not self.state.auto_buy then
-			return finish(status)
+		if Status ~= "missing" or not AllowPurchase or not self.state.auto_buy then
+			return Finish(Status)
 		end
 
-		local faction = character:faction()
-		local price, reason = engine.quote(character, key)
-		if not price then
-			return finish(reason)
+		local Faction = Character:faction()
+		local Price, Reason = Engine.quote(Character, Key)
+		if not Price then
+			return Finish(Reason)
 		end
-		if faction:treasury() < price then
-			self:stop_buying(job, key, price, faction:treasury())
-			return finish("funds")
+		if Faction:treasury() < Price then
+			self:stop_buying(Job, Key, Price, Faction:treasury())
+			return Finish("funds")
 		end
 
-		local owned = faction:num_ancillaries_owned(key)
-		engine.buy(faction, key)
-		wait_for(function()
-			return faction:num_ancillaries_owned(key) > owned
-		end, function(purchased)
-			if purchased then
-				job.report.bought = job.report.bought + 1
-				job.report.gold = job.report.gold + price
-				local ok, failure = pcall(equip_from_pool, false)
-				if not ok then
-					script_error(LOG_PREFIX .. tostring(failure))
-					finish("equip_failed")
+		local Owned = Faction:num_ancillaries_owned(Key)
+		Engine.buy(Faction, Key)
+		WaitFor(function()
+			return Faction:num_ancillaries_owned(Key) > Owned
+		end, function(Purchased)
+			if Purchased then
+				Job.report.bought = Job.report.bought + 1
+				Job.report.gold = Job.report.gold + Price
+				local Ok, Failure = pcall(EquipFromPool, false)
+				if not Ok then
+					script_error(LOG_PREFIX .. tostring(Failure))
+					Finish("equip_failed")
 				end
 				return
 			end
 
-			if faction:treasury() < price then
-				self:stop_buying(job, key, price, faction:treasury())
-				finish("funds")
+			if Faction:treasury() < Price then
+				self:stop_buying(Job, Key, Price, Faction:treasury())
+				Finish("funds")
 			else
-				finish("purchase_failed")
+				Finish("purchase_failed")
 			end
 		end)
 	end
 
-	equip_from_pool(true, checked_character)
+	EquipFromPool(true, CheckedCharacter)
 end
 
 function Presets:run_next()
-	local job = table.remove(self.jobs, 1)
-	if not job then
+	local Job = table.remove(self.jobs, 1)
+	if not Job then
 		return
 	end
 
-	self.active_job = job
+	self.active_job = Job
 
-	local wanted, quantities = {}, {}
-	for i, key in ipairs(job.items) do
-		wanted[key] = (wanted[key] or 0) + 1
-		quantities[i] = wanted[key]
+	local Wanted, Quantities = {}, {}
+	for i, Key in ipairs(Job.items) do
+		Wanted[Key] = (Wanted[Key] or 0) + 1
+		Quantities[i] = Wanted[Key]
 	end
-	local target_index, item_index = 1, 1
-	local report = job.report
-	local step
+	local TargetIndex, ItemIndex = 1, 1
+	local Report = Job.report
+	local Step
 
-	local function resume()
-		step(MATCHES_PER_CALLBACK)
+	local function Resume()
+		Step(MATCHES_PER_CALLBACK)
 	end
 
-	step = function(matches_left, checked_character)
-		local cqi = job.targets[target_index]
-		if not cqi then
+	Step = function(MatchesLeft, CheckedCharacter)
+		local Cqi = Job.targets[TargetIndex]
+		if not Cqi then
 			self.active_job = nil
-			self.last_report = report
+			self.last_report = Report
 			if self.on_report then
-				local ok, failure = pcall(self.on_report, report)
-				if not ok then
-					script_error(LOG_PREFIX .. tostring(failure))
+				local Ok, Failure = pcall(self.on_report, Report)
+				if not Ok then
+					script_error(LOG_PREFIX .. tostring(Failure))
 				end
 			end
 			self:run_next()
 			return
 		end
 
-		local key = job.items[item_index]
-		local finished = false
+		local Key = Job.items[ItemIndex]
+		local Finished = false
 
-		local function finish(status, character)
-			if finished then
+		local function Finish(Status, Character)
+			if Finished then
 				return
 			end
 
-			finished = true
-			if status == "equipped" or status == "matched" then
-				report[status] = report[status] + 1
+			Finished = true
+			if Status == "equipped" or Status == "matched" then
+				Report[Status] = Report[Status] + 1
 			else
-				report.skipped = report.skipped + 1
-				report.issues[status] = report.issues[status] or key
+				Report.skipped = Report.skipped + 1
+				Report.issues[Status] = Report.issues[Status] or Key
 			end
-			item_index = item_index + 1
-			if item_index > #job.items then
-				item_index = 1
-				target_index = target_index + 1
+			ItemIndex = ItemIndex + 1
+			if ItemIndex > #Job.items then
+				ItemIndex = 1
+				TargetIndex = TargetIndex + 1
 			end
 			-- Reuse the character only within this synchronous batch of matched items.
-			local next_cqi = job.targets[target_index]
-			if status == "matched" and matches_left > 1 and next_cqi then
-				return step(matches_left - 1, next_cqi == cqi and character or nil)
+			local NextCqi = Job.targets[TargetIndex]
+			if Status == "matched" and MatchesLeft > 1 and NextCqi then
+				return Step(MatchesLeft - 1, NextCqi == Cqi and Character or nil)
 			end
 
-			cm:real_callback(resume, 20)
+			cm:real_callback(Resume, 20)
 		end
 
-		local ok, failure = pcall(
-			self.apply_item, self, cqi, key, quantities[item_index], wanted, job, finish, checked_character
+		local Ok, Failure = pcall(
+			self.apply_item, self, Cqi, Key, Quantities[ItemIndex], Wanted, Job, Finish, CheckedCharacter
 		)
-		if not ok then
-			script_error(LOG_PREFIX .. tostring(failure))
-			finish("equip_failed")
+		if not Ok then
+			script_error(LOG_PREFIX .. tostring(Failure))
+			Finish("equip_failed")
 		end
 	end
-	resume()
+	Resume()
 end
 
-function Presets:enqueue(preset, targets, recruited)
+function Presets:enqueue(Preset, Targets, Recruited)
 	self.jobs[#self.jobs + 1] = {
-		targets = targets,
-		items = copy_items(preset.items),
+		targets = Targets,
+		items = CopyItems(Preset.items),
 		report = {
-			name = preset.name,
-			recruited = recruited,
-			characters = #targets,
+			name = Preset.name,
+			recruited = Recruited,
+			characters = #Targets,
 			matched = 0,
 			equipped = 0,
 			bought = 0,

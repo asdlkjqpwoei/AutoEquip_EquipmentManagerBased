@@ -14,42 +14,42 @@ local REPEATABLE_SUBCATEGORIES = {
 	mark = true,
 	poison = true,
 }
-local item_definitions = {}
+local ItemDefinitions = {}
 
-local function value(cqi, expression)
-	return common.get_context_value(CHARACTER, tostring(cqi), expression)
+local function Value(Cqi, Expression)
+	return common.get_context_value(CHARACTER, tostring(Cqi), Expression)
 end
 
-local function char_value(character, expression)
-	return value(character:command_queue_index(), expression)
+local function CharValue(Character, Expression)
+	return Value(Character:command_queue_index(), Expression)
 end
 
-function Campaign.is_local(character)
-	return character
-		and not character:is_null_interface()
-		and character:faction():name() == cm:get_local_faction_name(true)
+function Campaign.is_local(Character)
+	return Character
+		and not Character:is_null_interface()
+		and Character:faction():name() == cm:get_local_faction_name(true)
 end
 
-local function available(character)
+local function Available(Character)
 	if
-		not Campaign.is_local(character)
-		or not character:is_alive()
-		or character:is_wounded()
-		or character:is_in_limbo()
+		not Campaign.is_local(Character)
+		or not Character:is_alive()
+		or Character:is_wounded()
+		or Character:is_in_limbo()
 	then
 		return false
 	end
-	if character:character_type("general") then
-		return cm:character_is_army_commander(character)
+	if Character:character_type("general") then
+		return cm:character_is_army_commander(Character)
 	end
 
-	return char_value(character, "IsAgent") == true
+	return CharValue(Character, "IsAgent") == true
 end
 
-function Campaign.character(cqi)
-	local character = cqi and cm:get_character_by_cqi(cqi)
-	if available(character) then
-		return character
+function Campaign.character(Cqi)
+	local Character = Cqi and cm:get_character_by_cqi(Cqi)
+	if Available(Character) then
+		return Character
 	end
 end
 
@@ -57,207 +57,207 @@ function Campaign.local_turn()
 	return cm:is_local_players_turn(true)
 end
 
-function Campaign.type_key(character)
-	return character:character_subtype_key() .. "/" .. character:character_type_key()
+function Campaign.type_key(Character)
+	return Character:character_subtype_key() .. "/" .. Character:character_type_key()
 end
 
-function Campaign.name(character)
-	local cqi = character:command_queue_index()
-	return value(cqi, "Name") or character:character_subtype_key()
+function Campaign.name(Character)
+	local Cqi = Character:command_queue_index()
+	return Value(Cqi, "Name") or Character:character_subtype_key()
 end
 
 -- The caller has already resolved an available character.
-function Campaign.can_share(character)
-	local details = character:character_details()
-	return not details:is_null_interface()
-		and not details:is_unique()
-		and char_value(character, "IsContextValid(AgentSubtypeRecordContext.UniqueAgentContext)") == false
+function Campaign.can_share(Character)
+	local Details = Character:character_details()
+	return not Details:is_null_interface()
+		and not Details:is_unique()
+		and CharValue(Character, "IsContextValid(AgentSubtypeRecordContext.UniqueAgentContext)") == false
 end
 
-function Campaign.other_characters(character)
-	local list = character:faction():character_list()
-	local matching = {}
-	local key = Campaign.type_key(character)
-	local current = character:command_queue_index()
-	for i = 0, list:num_items() - 1 do
-		local other = list:item_at(i)
-		local id = other:command_queue_index()
+function Campaign.other_characters(Character)
+	local List = Character:faction():character_list()
+	local Matching = {}
+	local Key = Campaign.type_key(Character)
+	local Current = Character:command_queue_index()
+	for i = 0, List:num_items() - 1 do
+		local Other = List:item_at(i)
+		local Id = Other:command_queue_index()
 		if
-			id ~= current
-			and Campaign.type_key(other) == key
-			and available(other)
-			and Campaign.can_share(other)
+			Id ~= Current
+			and Campaign.type_key(Other) == Key
+			and Available(Other)
+			and Campaign.can_share(Other)
 		then
-			matching[#matching + 1] = id
+			Matching[#Matching + 1] = Id
 		end
 	end
-	table.sort(matching)
-	return matching
+	table.sort(Matching)
+	return Matching
 end
 
-function Campaign.item(key)
-	local item = item_definitions[key]
-	if item then
-		return item
+function Campaign.item(Key)
+	local Item = ItemDefinitions[Key]
+	if Item then
+		return Item
 	end
 
-	local record = cco(RECORD, key)
-	if not record or record:Call("Key") ~= key then
+	local Record = cco(RECORD, Key)
+	if not Record or Record:Call("Key") ~= Key then
 		return nil
 	end
 
-	local category = record:Call("CategoryContext.Category")
+	local Category = Record:Call("CategoryContext.Category")
 	if
-		type(category) ~= "string"
-		or category == ""
-		or category == "mount"
-		or record:Call("CategoryContext.IsHidden") ~= false
+		type(Category) ~= "string"
+		or Category == ""
+		or Category == "mount"
+		or Record:Call("CategoryContext.IsHidden") ~= false
 	then
 		return nil
 	end
 
-	local subcategory = record:Call("SubcategoryContext.Subcategory")
-	item = {
-		key = key,
-		name = record:Call("OnscreenName") or key,
-		category = category,
-		subcategory = subcategory,
-		repeatable = REPEATABLE_SUBCATEGORIES[subcategory] == true
-			and not record:Call("UniqueToFaction")
-			and not record:Call("UniqueToWorld"),
-		icon = record:Call("IconPath"),
-		rarity = record:Call("FrameState"),
+	local Subcategory = Record:Call("SubcategoryContext.Subcategory")
+	Item = {
+		key = Key,
+		name = Record:Call("OnscreenName") or Key,
+		category = Category,
+		subcategory = Subcategory,
+		repeatable = REPEATABLE_SUBCATEGORIES[Subcategory] == true
+			and not Record:Call("UniqueToFaction")
+			and not Record:Call("UniqueToWorld"),
+		icon = Record:Call("IconPath"),
+		rarity = Record:Call("FrameState"),
 	}
-	item_definitions[key] = item
-	return item
+	ItemDefinitions[Key] = Item
+	return Item
 end
 
-function Campaign.limit(character, category)
-	return char_value(
-		character,
-		"FactionContext.NumAncillariesAllowedPerCharacterForFaction(this, " .. string.format("%q", category) .. ")"
+function Campaign.limit(Character, Category)
+	return CharValue(
+		Character,
+		"FactionContext.NumAncillariesAllowedPerCharacterForFaction(this, " .. string.format("%q", Category) .. ")"
 	) or 0
 end
 
-function Campaign.equipped_count(character, key)
-	return char_value(
-		character,
-		"AncillaryList.Filter(AncillaryRecordContext.Key == " .. string.format("%q", key) .. ").Size"
+function Campaign.equipped_count(Character, Key)
+	return CharValue(
+		Character,
+		"AncillaryList.Filter(AncillaryRecordContext.Key == " .. string.format("%q", Key) .. ").Size"
 	) or 0
 end
 
-function Campaign.equipped(character)
-	local items, seen = {}, {}
-	local size = char_value(character, "AncillaryList.Size") or 0
-	for i = 0, size - 1 do
-		local key = char_value(character, "AncillaryList.At(" .. i .. ").AncillaryRecordContext.Key")
-		local item = key and Campaign.item(key)
-		if item and (item.repeatable or not seen[key]) then
-			items[#items + 1] = key
-			seen[key] = true
+function Campaign.equipped(Character)
+	local Items, Seen = {}, {}
+	local Size = CharValue(Character, "AncillaryList.Size") or 0
+	for i = 0, Size - 1 do
+		local Key = CharValue(Character, "AncillaryList.At(" .. i .. ").AncillaryRecordContext.Key")
+		local Item = Key and Campaign.item(Key)
+		if Item and (Item.repeatable or not Seen[Key]) then
+			Items[#Items + 1] = Key
+			Seen[Key] = true
 		end
 	end
-	return items
+	return Items
 end
 
-local function slot(cqi, category, limit, wanted)
-	local group = "AncillaryList.Filter(" .. CATEGORY .. " == " .. string.format("%q", category) .. ")"
-	local size = value(cqi, group .. ".Size")
-	if type(size) ~= "number" then
+local function Slot(Cqi, Category, Limit, Wanted)
+	local Group = "AncillaryList.Filter(" .. CATEGORY .. " == " .. string.format("%q", Category) .. ")"
+	local Size = Value(Cqi, Group .. ".Size")
+	if type(Size) ~= "number" then
 		return nil
 	end
 
 	-- Retain the requested number of copies before replacing any surplus gear.
-	local kept = {}
-	for i = 0, size - 1 do
-		local target = group .. ".At(" .. i .. ")"
-		local key = value(cqi, target .. ".AncillaryRecordContext.Key")
-		if key then
-			kept[key] = (kept[key] or 0) + 1
-			if kept[key] > (wanted[key] or 0) then
-				return target
+	local Kept = {}
+	for i = 0, Size - 1 do
+		local Target = Group .. ".At(" .. i .. ")"
+		local Key = Value(Cqi, Target .. ".AncillaryRecordContext.Key")
+		if Key then
+			Kept[Key] = (Kept[Key] or 0) + 1
+			if Kept[Key] > (Wanted[Key] or 0) then
+				return Target
 			end
 		end
 	end
-	if size < limit then
+	if Size < Limit then
 		return EMPTY_SLOT
 	end
 end
 
-function Campaign.prepare(character, key, wanted)
-	local item = Campaign.item(key)
-	if not item then
+function Campaign.prepare(Character, Key, Wanted)
+	local Item = Campaign.item(Key)
+	if not Item then
 		return "invalid_item"
 	end
-	if not character:can_equip_ancillary(key) then
+	if not Character:can_equip_ancillary(Key) then
 		return "restricted"
 	end
 
-	local cqi = character:command_queue_index()
-	local limit = Campaign.limit(character, item.category)
-	if limit < 1 then
+	local Cqi = Character:command_queue_index()
+	local Limit = Campaign.limit(Character, Item.category)
+	if Limit < 1 then
 		return "slot_unavailable"
 	end
 
-	local target = slot(cqi, item.category, limit, wanted)
-	if not target then
+	local Target = Slot(Cqi, Item.category, Limit, Wanted)
+	if not Target then
 		return "slot_unavailable"
 	end
 
-	local filter = "AncillaryRecordContext.Key == " .. string.format("%q", key) .. UNEQUIPPED
-	local scope = "(character = this) => {"
-	local eligible = "FactionContext.AncillaryList.FirstContext(" .. filter .. " && CanCharacterEquip(character))"
-	if value(cqi, scope .. "IsContextValid(" .. eligible .. ")}") == true then
-		return "ready", scope .. eligible .. ".EquipToCharacter(character, " .. target .. ")}"
+	local Filter = "AncillaryRecordContext.Key == " .. string.format("%q", Key) .. UNEQUIPPED
+	local Scope = "(character = this) => {"
+	local Eligible = "FactionContext.AncillaryList.FirstContext(" .. Filter .. " && CanCharacterEquip(character))"
+	if Value(Cqi, Scope .. "IsContextValid(" .. Eligible .. ")}") == true then
+		return "ready", Scope .. Eligible .. ".EquipToCharacter(character, " .. Target .. ")}"
 	end
-	local spare = "FactionContext.AncillaryList.FirstContext(" .. filter .. ")"
-	if value(cqi, "IsContextValid(" .. spare .. ")") == false then
+	local Spare = "FactionContext.AncillaryList.FirstContext(" .. Filter .. ")"
+	if Value(Cqi, "IsContextValid(" .. Spare .. ")") == false then
 		return "missing"
 	end
 	return "unusable"
 end
 
-function Campaign.equip(cqi, command)
-	common.call_context_command(CHARACTER, tostring(cqi), command)
+function Campaign.equip(Cqi, Command)
+	common.call_context_command(CHARACTER, tostring(Cqi), Command)
 end
 
 function Campaign.shop_available()
 	return type(cost_calculation) == "function" and type(ancillary_is_available_to_faction) == "function"
 end
 
-function Campaign.quote(character, key)
+function Campaign.quote(Character, Key)
 	if not Campaign.shop_available() then
 		return nil, "shop_missing"
 	end
 
-	local item = Campaign.item(key)
-	local faction = character:faction()
-	if not item or ancillary_is_available_to_faction(key, faction:name()) ~= true then
+	local Item = Campaign.item(Key)
+	local Faction = Character:faction()
+	if not Item or ancillary_is_available_to_faction(Key, Faction:name()) ~= true then
 		return nil, "not_sold"
 	end
 
-	local record = cco(RECORD, key)
-	if not record or record:Call("Key") ~= key then
+	local Record = cco(RECORD, Key)
+	if not Record or Record:Call("Key") ~= Key then
 		return nil, "not_sold"
 	end
 	if
-		(record:Call("UniqueToFaction") and faction:ancillary_exists(key))
-		or (record:Call("UniqueToWorld") and cm:model():world():ancillary_exists(key))
+		(Record:Call("UniqueToFaction") and Faction:ancillary_exists(Key))
+		or (Record:Call("UniqueToWorld") and cm:model():world():ancillary_exists(Key))
 	then
 		return nil, "restricted"
 	end
 
-	local ok, price = pcall(cost_calculation, record)
-	if not ok or type(price) ~= "number" or price ~= price or price < 0 or price == INFINITY then
+	local Ok, Price = pcall(cost_calculation, Record)
+	if not Ok or type(Price) ~= "number" or Price ~= Price or Price < 0 or Price == INFINITY then
 		return nil, "shop_missing"
 	end
 
-	return price
+	return Price
 end
 
-function Campaign.buy(faction, key)
+function Campaign.buy(Faction, Key)
 	-- Hand off to Equipment Manager's own transaction listener, including its MCT price modifier.
-	CampaignUI.TriggerCampaignScriptEvent(faction:command_queue_index(), "xyz_buy_item:" .. key)
+	CampaignUI.TriggerCampaignScriptEvent(Faction:command_queue_index(), "xyz_buy_item:" .. Key)
 end
 
 return Campaign
